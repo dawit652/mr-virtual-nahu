@@ -20,7 +20,7 @@ textarea{width:100%;height:150px;font:13px ui-monospace,monospace;display:block;
 </style></head><body>
 <nav><h1>Game endpoint inspector</h1><div id="nav"></div></nav>
 <main><div class="url" id="url"></div><div class="meta" id="meta" role="status"></div>
-<div class="bar"><input id="q" type="search" placeholder="Search games" aria-label="Search games"><label id="vl"><input id="virt" type="checkbox" style="width:auto"> Likely virtual sports only</label><button id="raw"></button><span id="count"></span></div><p id="hint">Open game goes to the site in a new tab. Sign in there first. Games there use your real balance.</p><div class="paste" id="paste" hidden><p>This list needs a signed-in player. Start the inspector with <code>--login</code> to load it, or copy it from your browser:</p>
+<div class="bar"><input id="q" type="search" placeholder="Search games" aria-label="Search games"><label id="vl"><input id="virt" type="checkbox" style="width:auto"> Likely virtual sports only</label><button id="raw"></button><span id="count"></span></div><p id="hint">Open game goes to the site in a new tab. Sign in there first. Games there use your real balance.</p><div class="paste" id="paste" hidden><p>This list needs a signed-in player. Start the inspector with <code>--remember</code> to load it, or copy it from your browser:</p>
 <ol><li>Sign in on the site in your browser and press F12 to open the developer tools, then choose Network.</li><li>Open <code>https://behulusport.com/tg/2j</code> in that tab.</li><li>Click the request whose name starts with <code>games</code>, open Response, and copy all of it. Don't copy the request address or headers, because they can hold your sign-in.</li><li>Paste it below. It stays in this page and is not sent anywhere.</li></ol>
 <textarea id="pt" aria-label="Copied 2J response" spellcheck="false"></textarea><button id="pb">Show games</button> <span id="pe" role="alert"></span></div><div id="out"></div></main>
 <dialog id="dlg"><button id="close">Close</button><pre id="dj"></pre></dialog>
@@ -29,7 +29,7 @@ const $=id=>document.getElementById(id);let eps=[],cur,res,raw=false;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const js=v=>JSON.stringify(v,null,2);
 // Matched on names only, so treat the result as a shortlist, not proof.
-const VIRTUAL=/virtual|\b(horse|greyhound|dog|motor|speedway|bike|kart)s?\b.*\b(rac\w*|derby)|\brac(e|es|ing)\b|\bleague\b|football|soccer|penalt|cricket|\bsports?\b|tennis|basketball/i;
+const VIRTUAL=/virtual|\b(horse|greyhound|dog|motor|speedway|bike|kart)s?\b.*\b(rac\w*|derby)|\brac(e|es|ing)\b|\bleague\b|football|soccer|penalt|cricket|\bsports?\b|tennis|basketball|sabong/i;
 // The site's own link format for one game. 2J has none, so it opens the 2J lobby.
 let signedIn=false;
 const openUrl=x=>signedIn?'/open/'+cur.key+'?'+new URLSearchParams({id:x.id}):cur.key==='2j'?'https://behulusport.com/tg/2j':'https://behulusport.com/tg/?'+new URLSearchParams({g_provider:cur.key,g_id:x.id,g_title:x.name||''});

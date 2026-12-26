@@ -3,17 +3,25 @@
 
 Run:      python3 serve.py            then open http://localhost:8765
 Sign in:  python3 serve.py --login    asks for your phone and password here
+Remember: python3 serve.py --remember asks once, then signs in by itself (Windows)
+Forget:   python3 serve.py --forget   deletes the remembered sign-in
 Port:     python3 serve.py 9000
 
-With --login the password goes only to behulusport.com. The password and the
-session are never written to disk or shown, and Ctrl+C signs out. Signed in,
+The password goes only to behulusport.com and is never shown. It is written to
+disk only with --remember: Windows encrypts it for your Windows account, in
+%LOCALAPPDATA%\\game-inspector, outside this folder. Anyone using your Windows
+account could use it. The session is never saved, and Ctrl+C signs out. Signed in,
 "Open game" asks the site for that game's address and opens it in your browser.
 There is no code here that places a bet. Needs Python 3.8+ and nothing else.
 """
+import ctypes
+import ctypes.wintypes
 import getpass
 import http.cookiejar
 import json
+import os
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -56,6 +64,67 @@ LAUNCH = {
 HEADERS = {"User-Agent": "Mozilla/5.0 (local inspector)", "Accept": "application/json"}
 _cache = {}
 _signed_in = False
+_relogin_lock = threading.Lock()
+_last_relogin = 0.0
+
+
+class Blob(ctypes.Structure):
+    _fields_ = [("size", ctypes.wintypes.DWORD), ("data", ctypes.POINTER(ctypes.c_char))]
+
+
+def windows_crypt(name, data):
+    """Encrypt or decrypt for the current Windows user (CryptProtectData/CryptUnprotectData)."""
+    func = getattr(ctypes.WinDLL("crypt32", use_last_error=True), name)
+    func.argtypes = [ctypes.POINTER(Blob), ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p,
+                     ctypes.c_void_p, ctypes.wintypes.DWORD, ctypes.POINTER(Blob)]
+    func.restype = ctypes.wintypes.BOOL
+    free = ctypes.WinDLL("kernel32").LocalFree
+    free.argtypes, free.restype = [ctypes.c_void_p], ctypes.c_void_p
+    buf = ctypes.create_string_buffer(data, len(data))
+    source, out = Blob(len(data), ctypes.cast(buf, ctypes.POINTER(ctypes.c_char))), Blob()
+    if not func(ctypes.byref(source), None, None, None, None, 1, ctypes.byref(out)):  # 1: no dialogs
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        return ctypes.string_at(out.data, out.size)
+    finally:
+        free(out.data)
+
+
+def saved_path():
+    return Path(os.environ.get("LOCALAPPDATA") or Path.home()) / "game-inspector" / "login.bin"
+
+
+def load_saved():
+    """Return the remembered (phone, password), or None."""
+    if sys.platform != "win32" or not saved_path().exists():
+        return None
+    try:
+        phone, password = json.loads(windows_crypt("CryptUnprotectData", saved_path().read_bytes()))
+        return phone, password
+    except (OSError, ValueError):
+        print("The remembered sign-in could not be read.")
+        return None
+
+
+def save(phone, password):
+    if sys.platform != "win32":
+        print("Remembering works on Windows only, so nothing was saved.")
+        return
+    try:
+        secret = windows_crypt("CryptProtectData", json.dumps([phone, password]).encode())
+        saved_path().parent.mkdir(parents=True, exist_ok=True)
+        saved_path().write_bytes(secret)
+        print("Remembered. Next time it signs in by itself. To undo: serve.py --forget")
+    except OSError as err:
+        print(f"Signed in, but could not remember it: {err}")
+
+
+def forget():
+    if saved_path().exists():
+        saved_path().unlink()
+        print("Forgot the remembered sign-in.")
+    else:
+        print("There was no remembered sign-in.")
 
 
 class SameSiteRedirects(urllib.request.HTTPRedirectHandler):
@@ -94,22 +163,54 @@ def parse(body):
     return data if isinstance(data, dict) else {}
 
 
-def login():
+def sign_in(phone, password):
+    """Return None when signed in, or the reason it failed. Raises OSError if unreachable."""
     global _signed_in
-    print("Sign in to behulusport.com. The password stays hidden while you type.")
-    for _ in range(3):
-        phone = input("Phone: ").strip()
-        password = getpass.getpass("Password: ")
-        try:
-            status, body = call("/web-login", {"initData": "", "phone": phone, "password": password})
-        except OSError as err:
-            sys.exit(f"Could not reach the site: {err}")
-        if status == 200 and not parse(body).get("error"):
-            _signed_in = True
-            print("Signed in.")
-            return
-        print("Sign-in failed:", parse(body).get("error") or f"HTTP {status}")
+    status, body = call("/web-login", {"initData": "", "phone": phone, "password": password})
+    if status == 200 and not parse(body).get("error"):
+        _signed_in = True
+        return None
+    return parse(body).get("error") or f"HTTP {status}"
+
+
+def login(remember):
+    try:
+        saved = load_saved()
+        if saved:
+            error = sign_in(*saved)
+            if not error:
+                print("Signed in with the remembered sign-in.")
+                return
+            print("The remembered sign-in did not work:", error)
+        print("Sign in to behulusport.com. The password stays hidden while you type.")
+        for _ in range(3):
+            phone = input("Phone: ").strip()
+            password = getpass.getpass("Password: ")
+            error = sign_in(phone, password)
+            if not error:
+                print("Signed in.")
+                if remember:
+                    save(phone, password)
+                return
+            print("Sign-in failed:", error)
+    except OSError as err:
+        sys.exit(f"Could not reach the site: {err}")
     sys.exit("Stopped after 3 tries, so the account is not locked by accident.")
+
+
+def call_signed_in(path):
+    """GET a path. If the session has ended, sign in again once with the remembered sign-in."""
+    global _last_relogin
+    status, body = call(path)
+    if status == 401 and _signed_in:
+        with _relogin_lock:
+            if time.time() - _last_relogin > 60:
+                _last_relogin = time.time()
+                saved = load_saved()
+                if saved:
+                    sign_in(*saved)
+        status, body = call(path)
+    return status, body
 
 
 def launch(provider, game_id):
@@ -117,7 +218,7 @@ def launch(provider, game_id):
     path, param = LAUNCH[provider]
     query = urllib.parse.urlencode({param: game_id, "initData": ""})
     try:
-        status, body = call(f"{path}?{query}")
+        status, body = call_signed_in(f"{path}?{query}")
     except OSError as err:
         return None, f"Could not reach the site: {err}"
     url = parse(body).get("url")
@@ -135,7 +236,7 @@ def fetch(key):
     url = BASE + ENDPOINTS[key][1]
     start = time.time()
     try:
-        status, body = call(ENDPOINTS[key][1])
+        status, body = call_signed_in(ENDPOINTS[key][1])
     except OSError as err:
         return {"url": url, "status": 0, "ms": 0, "bytes": 0, "data": None,
                 "error": f"Could not reach the site: {err}"}
@@ -201,13 +302,16 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     args = sys.argv[1:]
-    want_login = "--login" in args
-    ports = [a for a in args if a != "--login"]
+    if "--forget" in args:
+        return forget()
+    remember = "--remember" in args
+    want_login = remember or "--login" in args
+    ports = [a for a in args if not a.startswith("--")]
     port = int(ports[0]) if ports else 8765
     server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     try:
         if want_login:
-            login()
+            login(remember)
         print(f"Inspector running at http://localhost:{port}  (Ctrl+C to stop)")
         server.serve_forever()
     except KeyboardInterrupt:
