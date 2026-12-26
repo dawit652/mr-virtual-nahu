@@ -11,7 +11,7 @@ The password goes only to behulusport.com and is never shown. It is written to
 disk only with --remember: Windows encrypts it for your Windows account, in
 %LOCALAPPDATA%\\game-inspector, outside this folder. Anyone using your Windows
 account could use it. The session is never saved, and Ctrl+C signs out. Signed in,
-"Open game" asks the site for that game's address and opens it in your browser.
+"Play here" asks the site for that game's address and shows the game in the page.
 There is no code here that places a bet. Needs Python 3.8+ and nothing else.
 """
 import ctypes
