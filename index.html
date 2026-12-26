@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>Game endpoint inspector</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f7f5;--card:#fff;--ink:#1b211c;--dim:#5f6a61;--line:#d9ded9;--acc:#2c7a35;--bad:#a8401f}
+@media(prefers-color-scheme:dark){:root{--bg:#141815;--card:#1d231e;--ink:#e8ece8;--dim:#9ba69d;--line:#333b34;--acc:#79c982;--bad:#f0906c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif;display:grid;grid-template-columns:230px 1fr;height:100vh}
+nav{border-right:1px solid var(--line);padding:16px 10px;overflow:auto}h1{font-size:16px;margin:0 8px 14px}h2{font-size:12px;color:var(--dim);font-weight:600;margin:16px 8px 4px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+nav button{display:block;width:100%;padding:6px 8px;border-radius:6px}nav button:hover{background:var(--card)}nav button[aria-current=true]{background:var(--acc);color:var(--bg);font-weight:600}
+main{padding:18px 22px;overflow:auto;min-width:0}.url{font:13px ui-monospace,monospace;overflow-wrap:anywhere}.meta{color:var(--dim);margin:4px 0 14px}.meta b{color:var(--acc)}.meta b.bad{color:var(--bad)}
+.bar{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 10px;width:min(320px,100%)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}.g{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;min-width:0}
+.g:hover{border-color:var(--acc)}.g img,.g .no{width:100%;aspect-ratio:1;object-fit:cover;border-radius:5px;background:var(--line);display:block}.g strong,.g small{display:block;overflow-wrap:anywhere}.g strong{margin-top:7px;font-size:14px}.g small{color:var(--dim)}
+pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;font:13px/1.5 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+dialog{width:min(720px,92vw);max-height:85vh;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}dialog button,.bar button{border:1px solid var(--line);border-radius:6px;padding:6px 12px;background:var(--card)}dialog pre{margin-top:12px}
+@media(max-width:700px){body{display:block;height:auto}nav{border-right:0;border-bottom:1px solid var(--line);max-height:40vh}}
+</style></head><body>
+<nav><h1>Game endpoint inspector</h1><div id="nav"></div></nav>
+<main><div class="url" id="url"></div><div class="meta" id="meta" role="status"></div>
+<div class="bar"><input id="q" type="search" placeholder="Search games" aria-label="Search games"><button id="raw"></button><span id="count"></span></div><div id="out"></div></main>
+<dialog id="dlg"><button id="close">Close</button><pre id="dj"></pre></dialog>
+<script>
+const $=id=>document.getElementById(id);let eps=[],cur,res,raw=false;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const js=v=>JSON.stringify(v,null,2);
+function norm(k,d){
+  if(k==='inout')return(Array.isArray(d)?d:[]).map(g=>({name:g.title,id:g.gameMode,note:[g.category,g.rtp&&'RTP '+g.rtp].filter(Boolean).join(', '),img:g.iconsUrls&&g.iconsUrls.url,g}));
+  if(k==='mancala')return((d&&d.items)||[]).map(g=>({name:g.name,id:g.id,note:g.providerName,img:g.coverImageUrl,g}));
+  return((d&&d.games)||[]).map(g=>({name:g.game_name,id:g.game_id,note:g.rtp?'RTP '+g.rtp:'',img:g.icon_url,g}));
+}
+function draw(){
+  const out=$('out');out.replaceChildren();$('count').textContent='';
+  const games=cur.kind==='games'&&res.status===200&&res.data;
+  $('q').hidden=!games||raw;$('raw').hidden=!games;$('raw').textContent=raw?'Show games':'Show raw JSON';
+  if(!games||raw){out.append(el('pre','',res.data==null?res.error:js(res.data)));return}
+  const s=$('q').value.trim().toLowerCase(),all=norm(cur.key,res.data),list=all.filter(x=>!s||(x.name+' '+x.id+' '+x.note).toLowerCase().includes(s));
+  $('count').textContent=list.length+' of '+all.length+' games';const grid=el('div','grid');
+  for(const x of list){const b=el('button','g');
+    if(/^https:\/\//.test(x.img||'')){const i=el('img');i.loading='lazy';i.alt='';i.onerror=()=>i.replaceWith(el('div','no'));i.src=x.img;b.append(i)}else b.append(el('div','no'));
+    b.append(el('strong','',x.name),el('small','',x.id),el('small','',x.note));b.onclick=()=>{$('dj').textContent=js(x.g);$('dlg').showModal()};grid.append(b)}
+  out.append(list.length?grid:el('p','','No games match that search.'));
+}
+async function load(e){
+  cur=e;raw=false;$('q').value='';for(const b of document.querySelectorAll('#nav button'))b.setAttribute('aria-current',b.dataset.k===e.key);
+  $('url').textContent='GET '+e.path;$('meta').textContent='Loading…';$('out').replaceChildren();$('count').textContent='';$('q').hidden=$('raw').hidden=true;
+  let r;try{r=await(await fetch('/api/fetch/'+e.key)).json()}catch(x){r={status:0,data:null,error:'serve.py is not answering. Is it still running?'}}
+  if(cur!==e)return;res=r;const b=el('b',r.status===200?'':'bad',r.status||'No response');
+  $('meta').replaceChildren(b,r.status===401?' Needs a signed-in player':r.status?` ${r.ms} ms, ${(r.bytes/1024).toFixed(1)} KB`:'');draw();
+}
+$('q').oninput=draw;$('raw').onclick=()=>{raw=!raw;draw()};$('close').onclick=()=>$('dlg').close();
+fetch('/api/endpoints').then(r=>r.json()).then(l=>{eps=l;for(const[k,t]of[['games','Game catalogs'],['data','Other endpoints']]){$('nav').append(el('h2','',t));for(const e of l.filter(x=>x.kind===k)){const b=el('button','',e.label);b.dataset.k=e.key;b.onclick=()=>load(e);$('nav').append(b)}}load(l[0])});
+</script></body></html>
