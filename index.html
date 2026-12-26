@@ -24,7 +24,7 @@ textarea{width:100%;height:150px;font:13px ui-monospace,monospace;display:block;
 <div class="bar"><input id="q" type="search" placeholder="Search games" aria-label="Search games"><label id="vl"><input id="virt" type="checkbox" style="width:auto"> Likely virtual sports only</label><label id="fl"><input id="free" type="checkbox" style="width:auto"> Free demo only</label><label id="wl"><input id="watch" type="checkbox" style="width:auto"> Can be watched</label><button id="raw"></button><span id="count"></span></div><p id="hint">Open game goes to the site in a new tab. Sign in there first. Games there use your real balance.</p><div class="paste" id="paste" hidden><p>This list needs a signed-in player. Start the inspector with <code>--remember</code> to load it, or copy it from your browser:</p>
 <ol><li>Sign in on the site in your browser and press F12 to open the developer tools, then choose Network.</li><li>Open <code>https://behulusport.com/tg/2j</code> in that tab.</li><li>Click the request whose name starts with <code>games</code>, open Response, and copy all of it. Don't copy the request address or headers, because they can hold your sign-in.</li><li>Paste it below. It stays in this page and is not sent anywhere.</li></ol>
 <textarea id="pt" aria-label="Copied 2J response" spellcheck="false"></textarea><button id="pb">Show games</button> <span id="pe" role="alert"></span></div><div id="out"></div></main>
-<section id="player" aria-label="Game" hidden><header><strong id="pn"></strong><span>Real balance</span><button id="pr">Reload</button><button id="pf">Full screen</button><button id="px">Close game</button></header><div id="frame"></div></section>
+<section id="player" aria-label="Game" hidden><header><strong id="pn"></strong><span id="pb2"></span><button id="pr">Reload</button><button id="pf">Full screen</button><button id="px">Close game</button></header><div id="frame"></div></section>
 <dialog id="dlg"><button id="close">Close</button><pre id="dj"></pre></dialog>
 <script>
 const $=id=>document.getElementById(id);let eps=[],cur,res,raw=false;
@@ -48,22 +48,26 @@ function demoUrl(x){
 // 2J marks its shared-round games Multiplayer. Those rounds run without your bet.
 const watchable=x=>x.k==='2j'&&x.g.type==='Multiplayer';
 let signedIn=false;
-// The site's own games run only on its page, with the sign-in of that browser.
+// The site's own games run on its page. Shown here, they do not get the terminal's sign-in.
 const SITE=[['Aviator','aviator'],['Keno','keno'],['Fast Keno','fast-keno'],['New Keno','new-keno'],['Slots','slots'],['Dice','dice'],['Spin','spin'],['Roulette','roulette'],['Poker','poker'],['1020 Bingo','bingo'],['Quick Bingo','quick-bingo']];
 const siteUrl=id=>'https://behulusport.com/tg/'+(id==='bingo'?'bingo':id==='quick-bingo'?'static/s552/quick.html?room=quick':id==='roulette'?'?page=games&tab=originals':'?page='+id);
+// These three show a login or the site's front page when not signed in, so they only link out.
+const SITE_ONLY=['roulette','bingo','quick-bingo'];
+// A credentialless frame never gets the browser's cookies, so a site game shown here cannot bet.
+const BARE='credentialless' in HTMLIFrameElement.prototype;
 const NAMES={inout:'InOut',mancala:'Mancala',livevegas:'Live Vegas','2j':'2J',site:'Site game'};
 const openUrl=x=>x.k==='site'?siteUrl(x.id):signedIn?'/open/'+x.k+'?'+new URLSearchParams({id:x.id}):x.k==='2j'?'https://behulusport.com/tg/2j':'https://behulusport.com/tg/?'+new URLSearchParams({g_provider:x.k,g_id:x.id,g_title:x.name||''});
 function norm(k,d){return list1(k,d).map(x=>({...x,k}))}
 function list1(k,d){
-  if(k==='site')return SITE.map(([name,id])=>({name,id,note:'Opens on the site',img:'',g:{name,page:id}}));
+  if(k==='site')return SITE.map(([name,id])=>({name,id,note:SITE_ONLY.includes(id)||!BARE?'Needs a sign-in on the site':'Shown here signed out, so it cannot bet',img:'',g:{name,page:id}}));
   if(k==='2j')return((d&&d.items)||[]).map(g=>({name:g.name,id:g.id,note:g.type||'',img:g.img_34||g.img,g}));
   if(k==='inout')return(Array.isArray(d)?d:[]).map(g=>({name:g.title,id:g.gameMode,note:[g.category,g.rtp&&'RTP '+g.rtp].filter(Boolean).join(', '),img:g.iconsUrls&&g.iconsUrls.url,g}));
   if(k==='mancala')return((d&&d.items)||[]).map(g=>({name:g.name,id:g.id,note:g.providerName,img:g.coverImageUrl,g}));
   return((d&&d.games)||[]).map(g=>({name:g.game_name,id:g.game_id,note:g.rtp?'RTP '+g.rtp:'',img:g.icon_url,g}));
 }
-let playing='',before;
-function frame(){const f=el('iframe');f.title=$('pn').textContent;f.allow='autoplay; fullscreen; encrypted-media';f.allowFullscreen=true;f.src=playing;$('frame').replaceChildren(f)}
-function play(x,url){before=document.activeElement;playing=url;$('pn').textContent=x.name;$('player').hidden=false;frame();$('px').focus()}
+let playing='',bare=false,before;
+function frame(){const f=el('iframe');f.title=$('pn').textContent;f.allow='autoplay; fullscreen; encrypted-media';f.allowFullscreen=true;if(bare)f.credentialless=true;f.src=playing;$('frame').replaceChildren(f)}
+function play(x,url){before=document.activeElement;playing=url;bare=x.k==='site';$('pn').textContent=x.name;$('pb2').textContent=x.k==='site'?'Signed out, cannot bet':'Real balance';$('player').hidden=false;frame();$('px').focus()}
 function stop(){$('frame').replaceChildren();$('player').hidden=true;if(before)before.focus()}
 function draw(){
   const out=$('out');out.replaceChildren();$('count').textContent='';
@@ -78,9 +82,10 @@ function draw(){
     b.append(el('strong','',x.name),el('small','',cur.key==='all'?NAMES[x.k]:x.id),el('small','',x.note));b.onclick=()=>{$('dj').textContent=js(x.g);$('dlg').showModal()};
     const a=el('a','open',x.k==='2j'&&!signedIn?'Open 2J lobby':signedIn?'Play here':'Open game');a.href=openUrl(x);a.target='_blank';a.rel='noopener noreferrer';
     // Ctrl or middle click still opens a new tab.
-    if(signedIn&&x.k!=='site')a.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();play(x,a.href)};c.append(b);
+    const out1=x.k==='site'&&(SITE_ONLY.includes(x.id)||!BARE);
+    if((signedIn||x.k==='site')&&!out1)a.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();play(x,a.href)};c.append(b);
     const d=demoUrl(x);if(d){const f=el('a','open','Play free');f.href=d;f.target='_blank';f.rel='noopener noreferrer';c.append(f);a.classList.add('real')}
-    if(x.k==='site')a.textContent='Open on site';else if(signedIn)a.textContent=watchable(x)?'Watch or play':'Play with balance';c.append(a);grid.append(c)}
+    if(out1)a.textContent='Open on site';else if(x.k==='site'){a.textContent='View here';const o=el('a','open real','Open on site');o.href=siteUrl(x.id);o.target='_blank';o.rel='noopener noreferrer';c.append(o)}else if(signedIn)a.textContent=watchable(x)?'Watch or play':'Play with balance';c.append(a);grid.append(c)}
   out.append(list.length?grid:el('p','','No games match.'));
 }
 async function loadAll(e){
