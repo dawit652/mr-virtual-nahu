@@ -58,3 +58,10 @@ PANDA MAGIC (1085), TRI-BALL LIGHTNING (1084), COIN STRIKE 2 (1092).
 
 The InOut games were opened by the same loop before the PC shut down on 28 Dec; that log was
 lost. This list is updated when the run finishes.
+
+## Clips
+
+`results/clips/` holds short animated GIFs recorded from the inspector's player while a game
+runs: a few frames a second or two apart, taken as screenshots of the page. They are made here,
+not downloaded from the game companies. One clip per game is slow to make, so they cover the
+games worth watching rather than all 414.
