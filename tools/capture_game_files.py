@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+"""Record every file a game fetches, by loading it in Chrome with a net log.
+
+Runs on the player's own machine with the Python standard library only.
+
+The inspector's own /open/ link is used, so Chrome follows the redirect and
+the account's launch token never leaves this machine. Chrome writes a net log
+of every request, including the ones the game makes inside its frame, which a
+page script cannot see. The raw net log is parsed into a manifest and then
+deleted, because the launch URL inside it carries the account's token.
+
+    python capture_game_files.py --provider inout --id plinko --name "Plinko 1000"
+
+Writes manifests/<provider>__<id>.json for tools/fetch_game_assets.py.
+"""
+import argparse, json, os, pathlib, re, shutil, subprocess, sys, tempfile, time
+
+CHROMES = [
+    r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+    r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+    r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+    r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+]
+# A URL holding one of these is a launch or session URL: keep it out of the manifest.
+SECRET = re.compile(r"(?i)[?&/](token|authtoken|auth_token|jwt|access_token|"
+                    r"session_?id|player_?id|password|secret)[=/]")
+ASSET = re.compile(r"(?i)\.(js|mjs|json|css|png|jpe?g|webp|gif|svg|avif|ico|bmp|ktx2?|basis|"
+                   r"mp3|ogg|wav|m4a|aac|opus|webm|mp4|m3u8|ts|woff2?|ttf|otf|eot|"
+                   r"atlas|fnt|xml|txt|wasm|bin|dat|zip|skel)(\?|$)")
+
+
+def find_browser(explicit=None):
+    for c in ([explicit] if explicit else []) + CHROMES:
+        if c and os.path.isfile(c):
+            return c
+    return None
+
+
+def urls_from_netlog(path: pathlib.Path):
+    """Pull request URLs out of a Chrome net log, whole or truncated."""
+    text = path.read_text(encoding="utf-8", errors="replace")
+    try:
+        events = json.loads(text).get("events", [])
+        found = [e["params"]["url"] for e in events
+                 if isinstance(e.get("params"), dict) and isinstance(e["params"].get("url"), str)]
+    except json.JSONDecodeError:
+        # Chrome was killed mid-write, so the JSON never closed: scrape it.
+        found = re.findall(r'"url":\s*"((?:[^"\\]|\\.)*)"', text)
+        found = [u.encode().decode("unicode_escape") for u in found]
+    seen, out = set(), []
+    for u in found:
+        if u.startswith(("http://", "https://")) and u not in seen:
+            seen.add(u)
+            out.append(u)
+    return out
+
+
+def main() -> int:
+    p = argparse.ArgumentParser()
+    p.add_argument("--provider", required=True)
+    p.add_argument("--id", required=True)
+    p.add_argument("--name", default="")
+    p.add_argument("--inspector", default="http://localhost:8765")
+    p.add_argument("--out", default="manifests")
+    p.add_argument("--browser", default=None)
+    p.add_argument("--wait", type=float, default=45.0, help="seconds to let the game load")
+    p.add_argument("--keep-netlog", action="store_true")
+    a = p.parse_args()
+
+    browser = find_browser(a.browser)
+    if not browser:
+        print("No Chrome or Edge found. Pass --browser with the full path.")
+        return 1
+
+    from urllib.parse import urlencode
+    url = f"{a.inspector}/open/{a.provider}?{urlencode({'id': a.id})}"
+    work = pathlib.Path(tempfile.mkdtemp(prefix="gamecap-"))
+    netlog = work / "netlog.json"
+    proc = subprocess.Popen(
+        [browser, f"--user-data-dir={work / 'profile'}", f"--log-net-log={netlog}",
+         "--no-first-run", "--no-default-browser-check", "--disable-extensions",
+         "--autoplay-policy=no-user-gesture-required", "--window-size=1280,800", url],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        time.sleep(a.wait)
+    finally:
+        proc.terminate()
+        try:
+            proc.wait(timeout=20)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+        time.sleep(2)  # let Chrome flush the log
+
+    if not netlog.is_file():
+        print("Chrome wrote no net log; nothing captured.")
+        shutil.rmtree(work, ignore_errors=True)
+        return 1
+
+    all_urls = urls_from_netlog(netlog)
+    resources, withheld = [], 0
+    for u in all_urls:
+        if u.startswith(a.inspector) or "localhost" in u.split("/")[2]:
+            continue
+        if SECRET.search(u):
+            withheld += 1
+            continue
+        kind = (ASSET.search(u).group(1).lower() if ASSET.search(u) else "other")
+        resources.append({"url": u, "type": kind})
+
+    outdir = pathlib.Path(a.out)
+    outdir.mkdir(parents=True, exist_ok=True)
+    safe = re.sub(r"[^A-Za-z0-9._-]", "_", f"{a.provider}__{a.id}")
+    mf = outdir / f"{safe}.json"
+    mf.write_text(json.dumps({
+        "provider": a.provider, "id": a.id, "name": a.name,
+        "captured": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        "seconds_watched": a.wait,
+        "urls_seen": len(all_urls),
+        "urls_withheld_as_credentials": withheld,
+        "resources": resources,
+    }, indent=1), encoding="utf-8")
+
+    if not a.keep_netlog:
+        shutil.rmtree(work, ignore_errors=True)   # the raw log holds the launch token
+    print(f"{a.provider}/{a.id}: {len(resources)} files listed "
+          f"({withheld} withheld as credential-bearing) -> {mf}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
