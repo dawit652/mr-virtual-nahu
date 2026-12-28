@@ -40,7 +40,24 @@ NOT_GAME = re.compile(r"(?i)^(img\.et606\.com|icons\.golden-eggs\.games|"
                       r"msn\.com|windowsupdate\.com))$")
 ASSET = re.compile(r"(?i)\.(js|mjs|json|css|png|jpe?g|webp|gif|svg|avif|ico|bmp|ktx2?|basis|"
                    r"mp3|ogg|wav|m4a|aac|opus|webm|mp4|m3u8|ts|woff2?|ttf|otf|eot|"
-                   r"atlas|fnt|xml|txt|wasm|bin|dat|zip|skel)(\?|$)")
+                   r"atlas|fnt|xml|txt|wasm|bin|dat|zip|skel|"
+                   r"doj|plist|pvr|astc|spine)(\?|$)")
+
+
+# The hosts each provider actually serves its games from. Anything else is
+# recorded as excluded rather than silently dropped, so a missing CDN shows up.
+PROVIDER_HOSTS = {
+    "inout": ("golden-eggs.games", "inout.games"),
+    "mancala": ("perfecttlos.com", "mankagcpics.com", "mancalagaming.com"),
+    "2j": ("wlfun777.link", "2j.com", "localus111.link"),
+    "livevegas": ("livevegas.live",),
+}
+ALWAYS_OK = ("fonts.googleapis.com", "fonts.gstatic.com")
+
+
+def host_belongs(host: str, allowed) -> bool:
+    host = host.split(":")[0].lower()
+    return any(host == d or host.endswith("." + d) for d in tuple(allowed) + ALWAYS_OK)
 
 
 def find_browser(explicit=None):
@@ -99,6 +116,64 @@ def urls_from_netlog(path: pathlib.Path):
     return out
 
 
+def capture_once(a, browser: str, allowed) -> tuple:
+    """Load the game once and return (resources, withheld, outside, urls_seen)."""
+    work = pathlib.Path(tempfile.mkdtemp(prefix="gamecap-"))
+    try:
+        netlog = work / "netlog.json"
+        ext = write_helper_extension(work, a.inspector, a.provider, a.id)
+        proc = subprocess.Popen(
+            [browser, f"--user-data-dir={work / 'profile'}", f"--log-net-log={netlog}",
+             "--no-first-run", "--no-default-browser-check",
+             f"--disable-extensions-except={ext}", f"--load-extension={ext}",
+             "--autoplay-policy=no-user-gesture-required", "--window-size=1280,800",
+             # Keep the browser's own housekeeping out of the net log.
+             "--disable-background-networking", "--disable-component-update",
+             "--disable-sync", "--disable-domain-reliability", "--metrics-recording-only",
+             "--disable-client-side-phishing-detection", "--no-service-autorun",
+             a.inspector.rstrip("/") + "/"],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            time.sleep(a.wait)
+        finally:
+            proc.terminate()
+            try:
+                proc.wait(timeout=20)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+            time.sleep(2)  # let the browser flush the log
+
+        if not netlog.is_file():
+            return None, 0, {}, 0
+
+        all_urls = urls_from_netlog(netlog)
+        resources, withheld, outside = [], 0, {}
+        for u in all_urls:
+            host = u.split("/")[2].split("@")[-1]
+            if u.startswith(a.inspector) or host.split(":")[0] in ("localhost", "127.0.0.1", "[::1]"):
+                continue
+            if NOT_GAME.match(host):
+                continue
+            if allowed and not host_belongs(host, allowed):
+                outside[host] = outside.get(host, 0) + 1
+                continue
+            if SECRET.search(u):
+                withheld += 1
+                continue
+            hit = ASSET.search(u)
+            if hit:
+                resources.append({"url": u, "type": hit.group(1).lower(), "download": True})
+            else:
+                # No file name, so this is an API, login or tracking call. It is
+                # listed so the record is complete, and never fetched: asking for
+                # it a second time would act on the player's account.
+                resources.append({"url": u.split("?", 1)[0], "type": "endpoint", "download": False})
+        return resources, withheld, outside, len(all_urls)
+    finally:
+        if not a.keep_netlog:
+            shutil.rmtree(work, ignore_errors=True)  # the raw log holds the launch token
+
+
 def main() -> int:
     p = argparse.ArgumentParser()
     p.add_argument("--provider", required=True)
@@ -109,62 +184,33 @@ def main() -> int:
     p.add_argument("--browser", default=None)
     p.add_argument("--wait", type=float, default=45.0, help="seconds to let the game load")
     p.add_argument("--keep-netlog", action="store_true")
+    p.add_argument("--also-host", action="append", default=[],
+                   help="another host this provider serves files from")
+    p.add_argument("--tries", type=int, default=2,
+                   help="load the game again if nothing was listed; a busy table "
+                        "or an occupied seat often answers on a second run")
     a = p.parse_args()
 
     browser = find_browser(a.browser)
     if not browser:
-        print("No Chrome or Edge found. Pass --browser with the full path.")
+        print("No Edge or Chrome found. Pass --browser with the full path.")
         return 1
+    if "chrome" in pathlib.Path(browser).name.lower():
+        print("Note: Chrome 159 ignores --load-extension, so the game may never "
+              "start. Edge is preferred; pass --browser with the Edge path.")
 
-    work = pathlib.Path(tempfile.mkdtemp(prefix="gamecap-"))
-    netlog = work / "netlog.json"
-    ext = write_helper_extension(work, a.inspector, a.provider, a.id)
-    url = a.inspector.rstrip("/") + "/"
-    proc = subprocess.Popen(
-        [browser, f"--user-data-dir={work / 'profile'}", f"--log-net-log={netlog}",
-         "--no-first-run", "--no-default-browser-check",
-         f"--disable-extensions-except={ext}", f"--load-extension={ext}",
-         "--autoplay-policy=no-user-gesture-required", "--window-size=1280,800",
-         # Keep Chrome's own housekeeping out of the net log.
-         "--disable-background-networking", "--disable-component-update",
-         "--disable-sync", "--disable-domain-reliability", "--metrics-recording-only",
-         "--disable-client-side-phishing-detection", "--no-service-autorun",
-         url],
-        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    try:
-        time.sleep(a.wait)
-    finally:
-        proc.terminate()
-        try:
-            proc.wait(timeout=20)
-        except subprocess.TimeoutExpired:
-            proc.kill()
-        time.sleep(2)  # let Chrome flush the log
-
-    if not netlog.is_file():
-        print("Chrome wrote no net log; nothing captured.")
-        shutil.rmtree(work, ignore_errors=True)
-        return 1
-
-    all_urls = urls_from_netlog(netlog)
-    resources, withheld = [], 0
-    for u in all_urls:
-        host = u.split("/")[2].split("@")[-1]
-        if u.startswith(a.inspector) or host.split(":")[0] in ("localhost", "127.0.0.1", "[::1]"):
-            continue
-        if NOT_GAME.match(host):
-            continue
-        if SECRET.search(u):
-            withheld += 1
-            continue
-        hit = ASSET.search(u)
-        if hit:
-            resources.append({"url": u, "type": hit.group(1).lower(), "download": True})
-        else:
-            # No file name, so this is an API, login or tracking call. It is
-            # listed so the record is complete, and never fetched: asking for
-            # it a second time would act on the player's account.
-            resources.append({"url": u.split("?", 1)[0], "type": "endpoint", "download": False})
+    allowed = PROVIDER_HOSTS.get(a.provider, ()) + tuple(a.also_host)
+    resources = withheld = outside = seen = None
+    for attempt in range(max(1, a.tries)):
+        resources, withheld, outside, seen = capture_once(a, browser, allowed)
+        if resources is None:
+            print("The browser wrote no net log; nothing captured.")
+            return 1
+        if any(r.get("download") for r in resources):
+            break
+        if attempt + 1 < max(1, a.tries):
+            print(f"  nothing listed on try {attempt + 1}; the game may be busy. Trying again.")
+            time.sleep(8)
 
     outdir = pathlib.Path(a.out)
     outdir.mkdir(parents=True, exist_ok=True)
@@ -174,15 +220,20 @@ def main() -> int:
         "provider": a.provider, "id": a.id, "name": a.name,
         "captured": time.strftime("%Y-%m-%dT%H:%M:%S"),
         "seconds_watched": a.wait,
-        "urls_seen": len(all_urls),
+        "urls_seen": seen,
         "urls_withheld_as_credentials": withheld,
+        "hosts_not_this_provider": outside,
         "resources": resources,
     }, indent=1), encoding="utf-8")
 
-    if not a.keep_netlog:
-        shutil.rmtree(work, ignore_errors=True)   # the raw log holds the launch token
-    print(f"{a.provider}/{a.id}: {len(resources)} files listed "
-          f"({withheld} withheld as credential-bearing) -> {mf}")
+    files = sum(1 for r in resources if r.get("download"))
+    print(f"{a.provider}/{a.id}: {files} files listed "
+          f"({withheld} withheld as credential-bearing"
+          + (f", {sum(outside.values())} from other hosts: {', '.join(sorted(outside))}"
+             if outside else "") + f") -> {mf}")
+    if not files:
+        print("  still nothing after retrying. Run this game again later.")
+        return 2
     return 0
 
 
