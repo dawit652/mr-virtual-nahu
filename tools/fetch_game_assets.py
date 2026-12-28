@@ -14,17 +14,24 @@ code shared by many games of one provider are not downloaded or kept twice.
 Nothing here is committed: assets/ is git-ignored, because the files belong to
 the game companies and this repository is public.
 """
-import argparse, csv, hashlib, json, os, pathlib, sys, time, urllib.error, urllib.request
+import argparse, csv, hashlib, json, os, pathlib, re, shutil, sys, time
+import urllib.error, urllib.request
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) asset-inspector/1.0"
-# Never save a URL that carries an account credential.
-SECRET = ("token", "authtoken", "auth_token", "sessionid", "session_id",
-          "jwt", "access_token", "playerid", "player_id", "password", "secret")
+# Never fetch a URL carrying the account's credential. Kept identical to the
+# rule in capture_game_files.py so the two cannot disagree. A plain CDN
+# signature is not in here: it sits on real game files.
+SECRET = re.compile(r"(?i)[?&/](token|authtoken|auth_token|jwt|access_token|refresh_token|"
+                    r"session_?id|player_?id|password|secret|credential|apikey|api_key)[=/]")
 
 
 def is_secret(url: str) -> bool:
-    low = url.lower()
-    return any(("?" + k in low) or ("&" + k in low) or ("/" + k + "/" in low) for k in SECRET)
+    return bool(SECRET.search(url))
+
+
+def safe_name(text: str) -> str:
+    """A folder name Windows accepts: Live Vegas ids look like 33:1."""
+    return re.sub(r'[\\/:*?"<>|]+', "_", str(text)).strip(". ") or "unnamed"
 
 
 def store_name(url: str) -> str:
@@ -49,6 +56,8 @@ def main() -> int:
     p.add_argument("manifests", help="a manifest .json or a folder of them")
     p.add_argument("--out", default="assets", help="where to put the files")
     p.add_argument("--max-gb", type=float, default=4.0, help="stop after this much new data")
+    p.add_argument("--min-free-gb", type=float, default=3.5,
+                   help="stop while at least this much of the disk is still free")
     p.add_argument("--timeout", type=float, default=30.0)
     p.add_argument("--pause", type=float, default=0.05, help="seconds between requests")
     p.add_argument("--retries", type=int, default=3,
@@ -65,16 +74,24 @@ def main() -> int:
     store = out / "_by-url"
     store.mkdir(parents=True, exist_ok=True)
     budget = int(a.max_gb * 1024 ** 3)
+    floor = int(a.min_free_gb * 1024 ** 3)
     spent = stopped = 0
+    print(f"disk: {shutil.disk_usage(out).free / 1024**3:.1f} GB free, "
+          f"stopping at {a.min_free_gb} GB free or {a.max_gb} GB downloaded")
 
     for mf in files:
         m = json.loads(mf.read_text(encoding="utf-8"))
-        gdir = out / m.get("provider", "unknown") / str(m.get("id", mf.stem))
+        gdir = out / safe_name(m.get("provider", "unknown")) / safe_name(m.get("id", mf.stem))
         gdir.mkdir(parents=True, exist_ok=True)
         rows, skipped = [], []
         for res in m.get("resources", []):
             url = res.get("url", "")
             if not url.startswith(("http://", "https://")):
+                continue
+            if res.get("download") is False or res.get("type") == "endpoint":
+                skipped.append((url.split("?", 1)[0],
+                                "not a file (an API, login or tracking address); "
+                                "listed only, never called again"))
                 continue
             if is_secret(url):
                 skipped.append((url.split("?", 1)[0], "carries an account credential"))
@@ -84,7 +101,11 @@ def main() -> int:
                 rows.append((url, res.get("type", ""), dest.stat().st_size, dest.name, "already saved"))
                 continue
             if spent >= budget:
-                skipped.append((url, "stopped: disk budget reached"))
+                skipped.append((url, f"stopped: the {a.max_gb} GB download budget ran out"))
+                stopped += 1
+                continue
+            if shutil.disk_usage(out).free <= floor:
+                skipped.append((url, f"stopped: keeping {a.min_free_gb} GB of the disk free"))
                 stopped += 1
                 continue
             last, tries = None, 0

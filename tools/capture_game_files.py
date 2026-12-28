@@ -16,23 +16,28 @@ Writes manifests/<provider>__<id>.json for tools/fetch_game_assets.py.
 import argparse, json, os, pathlib, re, shutil, subprocess, sys, tempfile, time
 from urllib.parse import urlencode
 
+# Edge comes first on purpose: Chrome 159 opens the inspector but ignores
+# --load-extension, so the helper that starts the game never runs there.
 CHROMES = [
-    r"C:\Program Files\Google\Chrome\Application\chrome.exe",
-    r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
     r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
     r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+    r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+    r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
 ]
 # A URL holding one of these is a launch or session URL: keep it out of the manifest.
+# The account's own credential. A plain CDN signature (sig, X-Amz-*) is not one
+# of these: those sit on real game files, so withholding them would lose files.
 SECRET = re.compile(r"(?i)[?&/](token|authtoken|auth_token|jwt|access_token|refresh_token|"
-                    r"session_?id|player_?id|password|secret|sig|signature|"
-                    r"x-amz-[a-z-]+|credential|apikey|api_key)[=/]")
+                    r"session_?id|player_?id|password|secret|credential|apikey|api_key)[=/]")
 # Not the game's own files: the inspector's cover art, and Chrome talking to itself.
 NOT_GAME = re.compile(r"(?i)^(img\.et606\.com|icons\.golden-eggs\.games|"
                       r"static\.hotjar\.com|[\w.-]*\.?googletagmanager\.com|"
                       r"static\.cloudflareinsights\.com|cloudflarepage\.gbfa\.xyz|"
                       r"clients\d*\.google\.com|accounts\.google\.com|"
                       r"(?!fonts\.)[\w-]+\.googleapis\.com|"
-                      r"(www|ssl)\.gstatic\.com)$")
+                      r"(www|ssl)\.gstatic\.com|"
+                      r"[\w.-]*\.?(microsoft\.com|office\.com|bing\.com|azureedge\.net|"
+                      r"msn\.com|windowsupdate\.com))$")
 ASSET = re.compile(r"(?i)\.(js|mjs|json|css|png|jpe?g|webp|gif|svg|avif|ico|bmp|ktx2?|basis|"
                    r"mp3|ogg|wav|m4a|aac|opus|webm|mp4|m3u8|ts|woff2?|ttf|otf|eot|"
                    r"atlas|fnt|xml|txt|wasm|bin|dat|zip|skel)(\?|$)")
@@ -152,8 +157,14 @@ def main() -> int:
         if SECRET.search(u):
             withheld += 1
             continue
-        kind = (ASSET.search(u).group(1).lower() if ASSET.search(u) else "other")
-        resources.append({"url": u, "type": kind})
+        hit = ASSET.search(u)
+        if hit:
+            resources.append({"url": u, "type": hit.group(1).lower(), "download": True})
+        else:
+            # No file name, so this is an API, login or tracking call. It is
+            # listed so the record is complete, and never fetched: asking for
+            # it a second time would act on the player's account.
+            resources.append({"url": u.split("?", 1)[0], "type": "endpoint", "download": False})
 
     outdir = pathlib.Path(a.out)
     outdir.mkdir(parents=True, exist_ok=True)
