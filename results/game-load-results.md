@@ -21,8 +21,9 @@ All 260 InOut, Mancala and Live Vegas launch requests returned a game address in
 
 - Blackjack A connects and its video plays, but the table details never arrive (limits show
   0 - 0 and the round shows 0), so it stays on its title screen.
-- Live Roulette shows "Still with us, Player?" within about 10 seconds. "Stay in the Game"
-  clears it only for a moment.
+- Live Roulette does the same, and shows "Still with us, Player?" over the table within about
+  10 seconds. "Stay in the Game" clears it only for a moment. Auto Roulette (33:1) behaves the
+  same way.
 - The cause is not known. The balance of Br0 is a guess.
 
 ## Video files (.m3u8 and .ts)
@@ -33,6 +34,11 @@ None of the games checked uses them.
   H5Live, `nano.js`). Its player also contains HLS code, possibly for iPhones. Not tested.
 - 2J draws its games itself (canvas). No video.
 - InOut and Mancala games are drawn by the game. No video.
+
+## Game list
+
+`results/games.csv` lists all 414 provider games with provider, id, name, category and the load
+status of each. It holds no launch URL or session value, because those carry the account's token.
 
 ## Notes
 
