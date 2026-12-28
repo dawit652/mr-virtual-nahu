@@ -3,6 +3,10 @@
 # player's own machine and are never committed here.
 /assets/
 
+# Per-game file lists sit next to the files they describe, on that machine.
+# The repo gets results/game-files.csv, the per-game totals, instead.
+/manifests/
+
 # The player's own recordings, linked into the project folder on their PC.
 /clips/
 

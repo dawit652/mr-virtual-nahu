@@ -22,8 +22,13 @@ CHROMES = [
     r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
 ]
 # A URL holding one of these is a launch or session URL: keep it out of the manifest.
-SECRET = re.compile(r"(?i)[?&/](token|authtoken|auth_token|jwt|access_token|"
-                    r"session_?id|player_?id|password|secret)[=/]")
+SECRET = re.compile(r"(?i)[?&/](token|authtoken|auth_token|jwt|access_token|refresh_token|"
+                    r"session_?id|player_?id|password|secret|sig|signature|"
+                    r"x-amz-[a-z-]+|credential|apikey|api_key)[=/]")
+# Not the game's own files: the inspector's cover art, and Chrome talking to itself.
+NOT_GAME = re.compile(r"(?i)^(img\.et606\.com|clients\d*\.google\.com|accounts\.google\.com|"
+                      r"(?!fonts\.)[\w-]+\.googleapis\.com|"
+                      r"(www|ssl)\.gstatic\.com)$")
 ASSET = re.compile(r"(?i)\.(js|mjs|json|css|png|jpe?g|webp|gif|svg|avif|ico|bmp|ktx2?|basis|"
                    r"mp3|ogg|wav|m4a|aac|opus|webm|mp4|m3u8|ts|woff2?|ttf|otf|eot|"
                    r"atlas|fnt|xml|txt|wasm|bin|dat|zip|skel)(\?|$)")
@@ -72,14 +77,21 @@ def main() -> int:
         print("No Chrome or Edge found. Pass --browser with the full path.")
         return 1
 
-    from urllib.parse import urlencode
-    url = f"{a.inspector}/open/{a.provider}?{urlencode({'id': a.id})}"
+    # serve.py only answers /open/ for a same-origin request, so the game is
+    # started from the inspector page itself through its #auto= hook.
+    from urllib.parse import quote
+    url = f"{a.inspector}/#auto={quote(a.provider, safe='')}/{quote(a.id, safe='')}"
     work = pathlib.Path(tempfile.mkdtemp(prefix="gamecap-"))
     netlog = work / "netlog.json"
     proc = subprocess.Popen(
         [browser, f"--user-data-dir={work / 'profile'}", f"--log-net-log={netlog}",
          "--no-first-run", "--no-default-browser-check", "--disable-extensions",
-         "--autoplay-policy=no-user-gesture-required", "--window-size=1280,800", url],
+         "--autoplay-policy=no-user-gesture-required", "--window-size=1280,800",
+         # Keep Chrome's own housekeeping out of the net log.
+         "--disable-background-networking", "--disable-component-update",
+         "--disable-sync", "--disable-domain-reliability", "--metrics-recording-only",
+         "--disable-client-side-phishing-detection", "--no-service-autorun",
+         url],
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         time.sleep(a.wait)
@@ -99,7 +111,10 @@ def main() -> int:
     all_urls = urls_from_netlog(netlog)
     resources, withheld = [], 0
     for u in all_urls:
-        if u.startswith(a.inspector) or "localhost" in u.split("/")[2]:
+        host = u.split("/")[2].split("@")[-1]
+        if u.startswith(a.inspector) or host.split(":")[0] in ("localhost", "127.0.0.1", "[::1]"):
+            continue
+        if NOT_GAME.match(host):
             continue
         if SECRET.search(u):
             withheld += 1
