@@ -14,6 +14,7 @@ deleted, because the launch URL inside it carries the account's token.
 Writes manifests/<provider>__<id>.json for tools/fetch_game_assets.py.
 """
 import argparse, json, os, pathlib, re, shutil, subprocess, sys, tempfile, time
+from urllib.parse import urlencode
 
 CHROMES = [
     r"C:\Program Files\Google\Chrome\Application\chrome.exe",
@@ -26,7 +27,10 @@ SECRET = re.compile(r"(?i)[?&/](token|authtoken|auth_token|jwt|access_token|refr
                     r"session_?id|player_?id|password|secret|sig|signature|"
                     r"x-amz-[a-z-]+|credential|apikey|api_key)[=/]")
 # Not the game's own files: the inspector's cover art, and Chrome talking to itself.
-NOT_GAME = re.compile(r"(?i)^(img\.et606\.com|clients\d*\.google\.com|accounts\.google\.com|"
+NOT_GAME = re.compile(r"(?i)^(img\.et606\.com|icons\.golden-eggs\.games|"
+                      r"static\.hotjar\.com|[\w.-]*\.?googletagmanager\.com|"
+                      r"static\.cloudflareinsights\.com|cloudflarepage\.gbfa\.xyz|"
+                      r"clients\d*\.google\.com|accounts\.google\.com|"
                       r"(?!fonts\.)[\w-]+\.googleapis\.com|"
                       r"(www|ssl)\.gstatic\.com)$")
 ASSET = re.compile(r"(?i)\.(js|mjs|json|css|png|jpe?g|webp|gif|svg|avif|ico|bmp|ktx2?|basis|"
@@ -39,6 +43,36 @@ def find_browser(explicit=None):
         if c and os.path.isfile(c):
             return c
     return None
+
+
+def write_helper_extension(work: pathlib.Path, inspector: str, provider: str, game_id: str,
+                           delay_ms: int = 2500) -> pathlib.Path:
+    """A throwaway extension that starts the game from the inspector's own page.
+
+    serve.py only answers /open/ for a same-origin request. Rather than give
+    index.html a hook that any website could aim at the player's signed-in
+    account, the navigation is done by a content script that exists only in
+    this capture's temporary browser profile.
+    """
+    ext = work / "helper"
+    ext.mkdir(parents=True, exist_ok=True)
+    origin = inspector.rstrip("/")
+    target = f"/open/{provider}?{urlencode({'id': game_id})}"
+    (ext / "manifest.json").write_text(json.dumps({
+        "manifest_version": 3,
+        "name": "game file capture helper",
+        "version": "1.0",
+        "content_scripts": [{
+            "matches": [origin + "/*"],
+            "js": ["go.js"],
+            "run_at": "document_idle",
+        }],
+    }, indent=1), encoding="utf-8")
+    (ext / "go.js").write_text(
+        "if (location.pathname === '/') {\n"
+        f"  setTimeout(function () {{ location.assign({json.dumps(target)}); }}, {delay_ms});\n"
+        "}\n", encoding="utf-8")
+    return ext
 
 
 def urls_from_netlog(path: pathlib.Path):
@@ -77,15 +111,14 @@ def main() -> int:
         print("No Chrome or Edge found. Pass --browser with the full path.")
         return 1
 
-    # serve.py only answers /open/ for a same-origin request, so the game is
-    # started from the inspector page itself through its #auto= hook.
-    from urllib.parse import quote
-    url = f"{a.inspector}/#auto={quote(a.provider, safe='')}/{quote(a.id, safe='')}"
     work = pathlib.Path(tempfile.mkdtemp(prefix="gamecap-"))
     netlog = work / "netlog.json"
+    ext = write_helper_extension(work, a.inspector, a.provider, a.id)
+    url = a.inspector.rstrip("/") + "/"
     proc = subprocess.Popen(
         [browser, f"--user-data-dir={work / 'profile'}", f"--log-net-log={netlog}",
-         "--no-first-run", "--no-default-browser-check", "--disable-extensions",
+         "--no-first-run", "--no-default-browser-check",
+         f"--disable-extensions-except={ext}", f"--load-extension={ext}",
          "--autoplay-policy=no-user-gesture-required", "--window-size=1280,800",
          # Keep Chrome's own housekeeping out of the net log.
          "--disable-background-networking", "--disable-component-update",

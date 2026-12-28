@@ -16,3 +16,7 @@ login.bin
 
 # Local copies the device session keeps before it overwrites a results file.
 /results/backup-*/
+
+# Python bytecode.
+__pycache__/
+*.pyc

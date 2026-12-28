@@ -110,11 +110,5 @@ $('pb').onclick=()=>{let d;try{d=JSON.parse($('pt').value)}catch(x){}
   $('pt').value='';res={status:200,data:d};$('meta').textContent='Pasted from your browser';draw()};
 $('raw').onclick=()=>{raw=!raw;draw()};$('px').onclick=stop;$('pr').onclick=frame;$('pf').onclick=()=>{const p=$('frame').requestFullscreen();if(p)p.catch(()=>{})};
 $('close').onclick=()=>$('dlg').close();
-// Capture tooling opens #auto=<provider>/<id>. The game has to be started from
-// this page, because serve.py only answers /open/ for a same-origin request.
-function autoPlay(){const m=/^#auto=([^/]+)\/(.+)$/.exec(location.hash);if(!m||!signedIn)return;
-  const pk=decodeURIComponent(m[1]),pid=decodeURIComponent(m[2]);
-  if(!(pk in NAMES))return;
-  play({k:pk,id:pid,name:pid},'/open/'+pk+'?'+new URLSearchParams({id:pid}))}
-fetch('/api/session').then(r=>r.json()).then(s=>{signedIn=s.signed_in;if(signedIn)$('hint').textContent='Signed in from the terminal. Play free opens the maker\'s own demo in a new tab, with pretend money. The other button uses your real account here.'}).then(()=>fetch('/api/endpoints')).then(r=>r.json()).then(l=>{l.unshift({key:'all',label:'All games',kind:'games'});eps=l;for(const[k,t]of[['games','Game catalogs'],['data','Other endpoints']]){$('nav').append(el('h2','',t));for(const e of l.filter(x=>x.kind===k)){const b=el('button','',e.label);b.dataset.k=e.key;b.onclick=()=>load(e);$('nav').append(b)}}load(l[0]);autoPlay()});
+fetch('/api/session').then(r=>r.json()).then(s=>{signedIn=s.signed_in;if(signedIn)$('hint').textContent='Signed in from the terminal. Play free opens the maker\'s own demo in a new tab, with pretend money. The other button uses your real account here.'}).then(()=>fetch('/api/endpoints')).then(r=>r.json()).then(l=>{l.unshift({key:'all',label:'All games',kind:'games'});eps=l;for(const[k,t]of[['games','Game catalogs'],['data','Other endpoints']]){$('nav').append(el('h2','',t));for(const e of l.filter(x=>x.kind===k)){const b=el('button','',e.label);b.dataset.k=e.key;b.onclick=()=>load(e);$('nav').append(b)}}load(l[0])});
 </script></body></html>

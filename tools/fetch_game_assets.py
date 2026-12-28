@@ -51,6 +51,8 @@ def main() -> int:
     p.add_argument("--max-gb", type=float, default=4.0, help="stop after this much new data")
     p.add_argument("--timeout", type=float, default=30.0)
     p.add_argument("--pause", type=float, default=0.05, help="seconds between requests")
+    p.add_argument("--retries", type=int, default=3,
+                   help="tries per file; Mancala's server times out and then answers")
     a = p.parse_args()
 
     src = pathlib.Path(a.manifests)
@@ -85,13 +87,26 @@ def main() -> int:
                 skipped.append((url, "stopped: disk budget reached"))
                 stopped += 1
                 continue
-            try:
-                n = fetch(url, dest, a.timeout)
-                spent += n
-                rows.append((url, res.get("type", ""), n, dest.name, "saved"))
-                time.sleep(a.pause)
-            except (urllib.error.URLError, urllib.error.HTTPError, OSError, TimeoutError) as e:
-                skipped.append((url, f"could not download: {type(e).__name__} {e}"))
+            last, tries = None, 0
+            for attempt in range(max(1, a.retries)):
+                tries += 1
+                try:
+                    n = fetch(url, dest, a.timeout)
+                    spent += n
+                    rows.append((url, res.get("type", ""), n, dest.name,
+                                 "saved" if attempt == 0 else f"saved on try {attempt + 1}"))
+                    last = None
+                    time.sleep(a.pause)
+                    break
+                except (urllib.error.URLError, urllib.error.HTTPError, OSError, TimeoutError) as e:
+                    last = e
+                    if isinstance(e, urllib.error.HTTPError) and e.code in (401, 403, 404, 410):
+                        break           # a refusal will not change on a retry
+                    time.sleep(1.5 * (attempt + 1))
+            if last is not None:
+                plural = "try" if tries == 1 else "tries"
+                skipped.append((url, f"could not download after {tries} {plural}: "
+                                     f"{type(last).__name__} {last}"))
 
         with (gdir / "files.csv").open("w", newline="", encoding="utf-8") as fh:
             w = csv.writer(fh)
