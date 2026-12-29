@@ -55,10 +55,18 @@ def svgs(n, rules=True, core=True):
     return out
 
 
-def error_page(n=4):
-    """What a game whose server refused looks like: only Cloudflare's own files."""
-    return [{"url": f"https://perfecttlos.com/cdn-cgi/styles/e{i}.css", "type": "css",
-             "download": True} for i in range(n)]
+def error_page(n=4, favicon=False):
+    """What a game whose server refused looks like: only Cloudflare's own files.
+
+    favicon adds the one the browser asks for regardless, which a real refusal
+    carried and which once hid it.
+    """
+    out = [{"url": f"https://perfecttlos.com/cdn-cgi/styles/e{i}.css", "type": "css",
+            "download": True} for i in range(n)]
+    if favicon:
+        out.append({"url": "https://perfecttlos.com/favicon.ico", "type": "ico",
+                    "download": True})
+    return out
 
 
 def read(out):
@@ -127,6 +135,12 @@ def main() -> int:
         fails.append(f"a game whose server refused should exit 5, got {code}")
     if not mx["never_opened"]:
         fails.append("a game whose server refused was not recorded as never opened")
+
+    #     The same refusal with the favicon the browser always asks for.
+    outf = pathlib.Path(tempfile.mkdtemp())
+    code, _ = run_capture(cap, [error_page(3, favicon=True)], out=outf)
+    if code != 5:
+        fails.append(f"a refusal carrying a favicon should still exit 5, got {code}")
 
     # 3d. A complete game that merely includes one of those files is still fine.
     outb = pathlib.Path(tempfile.mkdtemp())

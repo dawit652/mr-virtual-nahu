@@ -79,6 +79,11 @@ LATE_MARKERS = {"mancala": {"only_when": "/prod/core/", "files": ("rules.css",)}
 # nothing to judge complete or part-loaded.
 ERROR_PAGE = "/cdn-cgi/"
 
+# The browser asks for these whatever the page is, so they say nothing about
+# whether a game loaded. Bust and Win's error page listed four files, one of
+# them its own favicon, which was enough to hide the refusal.
+ALWAYS_ASKED = ("favicon.ico", "apple-touch-icon.png", "robots.txt")
+
 
 def host_belongs(host: str, allowed) -> bool:
     host = host.split(":")[0].lower()
@@ -154,7 +159,8 @@ def file_names(resources) -> set:
 
 def never_opened(resources) -> bool:
     """True when every file came from the host's error page, so no game loaded."""
-    got = [r for r in resources if r.get("download")]
+    got = [r for r in resources if r.get("download")
+           and not r["url"].split("?", 1)[0].lower().endswith(ALWAYS_ASKED)]
     return bool(got) and all(ERROR_PAGE in r["url"] for r in got)
 
 
