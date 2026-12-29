@@ -64,15 +64,21 @@ ALWAYS_OK = ("fonts.googleapis.com", "fonts.gstatic.com")
 # An earlier guess of 10 would have failed Plinko, which has 4. A limit this low
 # only catches a load that stopped very early, which is the honest reach of a
 # count when a provider's games genuinely vary this much.
-# "only_when" ties a count to the engine it was measured on, as with LATE_MARKERS.
-# InOut has an older engine on games.golden-eggs.games whose games carry no .png
-# at all (Cryptos, Crash, Diver), so the .png limit says nothing about them. A
-# game on an engine with no measured signature is reported as unconfirmed rather
-# than passed or accused, because its file list cannot settle the question.
+# "only_when" ties a rule to the engine it was measured on, as with LATE_MARKERS.
+# It is either {"path": ...}, matched anywhere in a URL, or {"host_suffix": ...}
+# with hosts to leave out, because InOut serves each game from its own subdomain
+# (wheel.golden-eggs.games and so on) rather than from one address.
+#
+# InOut's games.golden-eggs.games engine is left out: Cryptos runs there with no
+# .png files at all, so a .png limit cannot be trusted on it. A game on an engine
+# with no measured signature is reported as unconfirmed rather than passed or
+# accused, because its file list cannot settle the question.
 LOOKS_LOADED = {
     "mancala": {"kind": "svg", "least": 20},
     "2j": {"kind": "doj", "least": 40},
-    "inout": {"kind": "png", "least": 2, "only_when": "//golden-eggs.games/"},
+    "inout": {"kind": "png", "least": 2,
+              "only_when": {"host_suffix": ".golden-eggs.games",
+                            "except_hosts": ("games.", "api.", "cdn.", "i18n.")}},
 }
 
 # Requests a game makes only after it is well under way. Seeing one is evidence
@@ -93,7 +99,8 @@ SIGNS_OF_PROGRESS = {"inout": ("/api/tournaments/",)}
 # tournaments requested - with no rules.css at all. Applying the marker to them
 # would call a finished game broken, so outside /prod/core/ it is not used and
 # the count decides instead.
-LATE_MARKERS = {"mancala": {"only_when": "/prod/core/", "files": ("rules.css",)}}
+LATE_MARKERS = {"mancala": {"only_when": {"path": "/prod/core/"},
+                            "files": ("rules.css",)}}
 
 # Cloudflare serves its own error page from here. A game whose every file came
 # from it never opened at all: its server answered with an error, so there is
@@ -185,13 +192,28 @@ def never_opened(resources) -> bool:
     return bool(got) and all(ERROR_PAGE in r["url"] for r in got)
 
 
+def engine_matches(rule, resources) -> bool:
+    """Whether these files come from the engine a rule was measured on."""
+    urls = [r["url"] for r in resources if r.get("download")]
+    if "path" in rule:
+        return any(rule["path"] in u for u in urls)
+    suffix = rule["host_suffix"]
+    for u in urls:
+        parts = u.split("/")
+        host = parts[2].lower() if len(parts) > 2 else ""
+        if host.endswith(suffix) or host == suffix.lstrip("."):
+            if not any(host.startswith(x) for x in rule.get("except_hosts", ())):
+                return True
+    return False
+
+
 def signature_for(provider: str, resources):
     """The count test for this game, or None when its engine has no measured one."""
     want = LOOKS_LOADED.get(provider)
     if not want:
         return None
     when = want.get("only_when")
-    if when and not any(when in r["url"] for r in resources if r.get("download")):
+    if when and not engine_matches(when, resources):
         return None
     return want
 
@@ -206,8 +228,7 @@ def short_reason(provider: str, resources):
     """
     marker = LATE_MARKERS.get(provider)
     if marker:
-        urls = [r["url"] for r in resources if r.get("download")]
-        if any(marker["only_when"] in u for u in urls):
+        if engine_matches(marker["only_when"], resources):
             names = file_names(resources)
             missing = [m for m in marker["files"]
                        if not any(n == m or n.endswith("-" + m) or n.endswith("_" + m)

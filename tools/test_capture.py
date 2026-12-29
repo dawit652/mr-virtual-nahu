@@ -167,9 +167,29 @@ def main() -> int:
     if m1["looks_incomplete"]:
         fails.append("a short count off one try must not be called part-loaded")
 
+    # 3e2. The engine rules must actually fire on the addresses the games use.
+    #      c99155f matched none of 32 real InOut games, because it looked for the
+    #      bare domain while every game sits on its own subdomain.
+    for host, should in (("wheel.golden-eggs.games", True),
+                         ("plinko.golden-eggs.games", True),
+                         ("golden-eggs.games", True),
+                         ("games.golden-eggs.games", False),
+                         ("api.golden-eggs.games", False),
+                         ("cdn.golden-eggs.games", False),
+                         ("evil-golden-eggs.games", False)):
+        one = [{"url": f"https://{host}/a.png", "type": "png", "download": True}]
+        if bool(cap.signature_for("inout", one)) != should:
+            fails.append(f"the InOut rule should {'' if should else 'not '}apply to {host}")
+    core = [{"url": "https://perfecttlos.com/prod/core/a.svg", "type": "svg",
+             "download": True}]
+    if not cap.engine_matches(cap.LATE_MARKERS["mancala"]["only_when"], core):
+        fails.append("the Mancala marker should apply to a /prod/core/ game")
+
     # 3f. InOut's limit comes from its smallest complete game, 2 .png files.
-    def pngs(n, extra=()):
-        return ([{"url": f"https://golden-eggs.games/p{i}.png", "type": "png",
+    def pngs(n, extra=(), host="wheel.golden-eggs.games"):
+        # A real InOut game is served from its own subdomain, not the bare
+        # domain. Using the bare domain here once hid a rule that never fired.
+        return ([{"url": f"https://{host}/p{i}.png", "type": "png",
                   "download": True} for i in range(n)]
                 + [{"url": u, "type": "json", "download": True} for u in extra])
 
@@ -185,7 +205,7 @@ def main() -> int:
 
     # 3g. A sign the game got well under way is recorded, never used to accuse.
     outr = pathlib.Path(tempfile.mkdtemp())
-    run_capture(cap, [pngs(1, extra=["https://golden-eggs.games/api/tournaments/list"])],
+    run_capture(cap, [pngs(1, extra=["https://api.golden-eggs.games/api/tournaments/list"])],
                 provider="inout", out=outr, tries=1)
     if read(outr)["got_far"] != ["/api/tournaments/"]:
         fails.append("the sign that a game got under way was not recorded")
