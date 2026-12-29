@@ -60,6 +60,13 @@ ALWAYS_OK = ("fonts.googleapis.com", "fonts.gstatic.com")
 # flagged instead of being recorded as though it were the whole game.
 LOOKS_LOADED = {"mancala": ("svg", 20), "2j": ("doj", 40), "inout": ("png", 10)}
 
+# Files a complete game fetches near the END of its load, so their absence is
+# positive evidence that the load stopped early rather than a guess from counts.
+# Mancala's were found by comparing two suspect games against 60 complete ones on
+# the device: both had every early shared file and none of the late ones.
+# rules.css appears in at least 90% of complete Mancala games.
+LATE_MARKERS = {"mancala": ("rules.css",)}
+
 
 def host_belongs(host: str, allowed) -> bool:
     host = host.split(":")[0].lower()
@@ -122,17 +129,40 @@ def urls_from_netlog(path: pathlib.Path):
     return out
 
 
-def short_reason(provider: str, resources) -> str:
-    """Why this capture looks part-loaded, or "" if it looks like a whole game."""
+def file_names(resources) -> set:
+    """The bare file name of every resource worth downloading, lowercased."""
+    out = set()
+    for r in resources:
+        if r.get("download"):
+            tail = r["url"].split("?", 1)[0].split("#", 1)[0].rsplit("/", 1)[-1]
+            if tail:
+                out.add(tail.lower())
+    return out
+
+
+def short_reason(provider: str, resources):
+    """(why this looks part-loaded, is that certain) - ("", False) if it looks whole.
+
+    A missing late-stage file is certain enough to act on: a game cannot be
+    playable without its rules panel or its buttons, however small it is. A low
+    file count is only a hint, because some games really are smaller.
+    """
+    names = file_names(resources)
+    missing = [m for m in LATE_MARKERS.get(provider, ())
+               if not any(n == m or n.endswith("-" + m) or n.endswith("_" + m) for n in names)]
+    if missing:
+        return (f"it never fetched {', '.join(missing)}, which a fully loaded {provider} "
+                f"game asks for near the end of its load, so it stopped part way"), True
+
     want = LOOKS_LOADED.get(provider)
     if not want:
-        return ""
+        return "", False
     kind, least = want
     have = sum(1 for r in resources if r.get("download") and r.get("type") == kind)
     if have >= least:
-        return ""
+        return "", False
     return (f"only {have} .{kind} files, and a fully loaded {provider} game has about "
-            f"{least} or more")
+            f"{least} or more"), False
 
 
 def wait_until_quiet(netlog: pathlib.Path, min_wait: float, quiet_for: float,
@@ -264,16 +294,19 @@ def main() -> int:
         counts.append(found)
         if best is None or found > sum(1 for r in best[0] if r.get("download")):
             best = got
-        if found and not short_reason(a.provider, got[0]):
+        if found and not short_reason(a.provider, got[0])[0]:
             break
         if attempt + 1 < max(1, a.tries):
             print(f"  try {attempt + 1} listed {found} files, which looks short. Trying again.")
             time.sleep(8)
     resources, withheld, outside, seen, waited, why = best
 
-    reason = short_reason(a.provider, resources)
+    reason, certain = short_reason(a.provider, resources)
     short_of, unconfirmed = None, None
-    if reason:
+    if reason and certain:
+        # Evidence, not a guess: equal tries change nothing.
+        short_of = reason
+    elif reason:
         tops = sorted(counts, reverse=True)
         if len(tops) >= 2 and tops[0] == tops[1] and tops[0] > 0:
             # Tries that agree do NOT prove the game is small. A game frozen on

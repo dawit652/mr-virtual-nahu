@@ -42,9 +42,14 @@ def run_capture(cap, per_try, provider="mancala", out=None, tries=2):
     return cap.main(), calls["n"]
 
 
-def svgs(n):
-    return [{"url": f"https://perfecttlos.com/a{i}.svg", "type": "svg", "download": True}
-            for i in range(n)]
+def svgs(n, rules=True):
+    """n .svg files, with the late-stage rules.css unless rules is False."""
+    out = [{"url": f"https://perfecttlos.com/a{i}.svg", "type": "svg", "download": True}
+           for i in range(n)]
+    if rules:
+        out.append({"url": "https://perfecttlos.com/css/rules.css", "type": "css",
+                    "download": True})
+    return out
 
 
 def read(out):
@@ -76,8 +81,24 @@ def main() -> int:
         fails.append(f"a game that loaded on the second try should exit 0, got {code}")
     if tries != 2:
         fails.append(f"it should have tried twice, took {tries}")
-    if len(m2["resources"]) != 30:
-        fails.append(f"the fuller try should be kept, got {len(m2['resources'])} files")
+    kept = sum(1 for r in m2["resources"] if r["type"] == "svg")
+    if kept != 30:
+        fails.append(f"the fuller try should be kept, got {kept} svg files")
+
+    # 3a. Lots of files, equal tries, but the late-stage file never arrived.
+    #     Two real games looked like this: every early shared file, no rules.css
+    #     and no buttons. That is evidence, so equal tries must not soften it.
+    outm = pathlib.Path(tempfile.mkdtemp())
+    code, _ = run_capture(cap, [svgs(40, rules=False)], out=outm)
+    mm = read(outm)
+    if code != 3:
+        fails.append(f"a game missing its late-stage file should exit 3, got {code}")
+    if not mm["looks_incomplete"]:
+        fails.append("a game missing its late-stage file was not called part-loaded")
+    if mm["unconfirmed"]:
+        fails.append("a missing late-stage file is evidence, so it must not be unconfirmed")
+    if mm["looks_incomplete"] and "rules.css" not in mm["looks_incomplete"]:
+        fails.append("the reason should name the file that never arrived")
 
     # 3. Short and identical every try: not settled either way, exit 4.
     #    A game frozen on its loading screen looks exactly like a small one here,
@@ -102,7 +123,7 @@ def main() -> int:
         fails.append(f"a part-loaded game should exit 3, got {code}")
     if not m4["looks_incomplete"]:
         fails.append("a part-loaded game was not flagged")
-    if m4["files_per_try"] != [3, 7]:
+    if m4["files_per_try"] != [4, 8]:  # each try also carries rules.css
         fails.append(f"files_per_try should record both tries, got {m4['files_per_try']}")
 
     # 3. The browser must be started with HTTP/3 off.
