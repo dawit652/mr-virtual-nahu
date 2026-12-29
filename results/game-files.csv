@@ -7,7 +7,7 @@ livevegas,11,Speed BlackJack C,98,98,5832065,0,,svg:50 webp:11 mp3:9 png:9 js:5 
 livevegas,vip:5,Russian Poker,27,27,13366092,0,,js:12 svg:4 otf:4 css:3 png:2 webp:1 mp3:1
 livevegas,vip:12,Texas Ultimate,29,29,13374669,0,,js:14 svg:4 otf:4 css:3 png:2 webp:1 mp3:1
 livevegas,vip:3,Texas Holdem,29,29,13363554,0,,js:14 svg:4 otf:4 css:3 png:2 webp:1 mp3:1
-livevegas,10,Texas Hold'em Multiplayer,24,23,7612413,1,HTTP 403 x1,mp3:7 otf:5 svg:4 js:4 css:2 avif:1
+livevegas,10,Texas Hold'em Multiplayer,24,23,7612413,1,refused by server x1,mp3:7 otf:5 svg:4 js:4 css:2 avif:1
 livevegas,23:1,Live Roulette,27,27,3515402,0,,svg:7 mp3:7 js:4 otf:4 css:3 avif:1 webp:1
 livevegas,23:500,Live Roulette X500,27,27,3515402,0,,svg:7 mp3:7 js:4 otf:4 css:3 avif:1 webp:1
 livevegas,23:1000,Live Roulette X1000,27,27,3515402,0,,svg:7 mp3:7 js:4 otf:4 css:3 avif:1 webp:1
@@ -69,7 +69,7 @@ mancala,6896078a6427279b90bdf04b,CoinSpin Fever,181,181,12271836,0,,ogg:42 svg:3
 mancala,689607a24d0d6a4a33fcb187,Epic Tower,197,197,11535316,0,,ogg:48 svg:32 png:26 skel:21 atlas:21 webp:21 js:7 css:7 woff:4 woff2:3 json:3 txt:1 ico:1 xml:1 ttf:1
 mancala,689607216427279b90bdf035,Gemblitz Bonanza,195,195,9973665,0,,ogg:45 svg:32 skel:23 atlas:23 webp:23 png:21 js:7 css:7 woff:5 woff2:3 json:2 txt:1 ico:1 xml:1 ttf:1
 mancala,68960730ef3fa308ef1aaa70,Goldie at Oktoberfest,203,203,8831559,0,,ogg:59 svg:32 png:22 skel:21 atlas:21 webp:21 js:7 css:7 woff:4 woff2:3 json:2 txt:1 ico:1 xml:1 ttf:1
-mancala,68960773ef3fa308ef1aaa93,Catch 'n Cash,179,178,7853055,1,connection failed x1,webp:37 ogg:34 svg:32 skel:20 atlas:20 css:8 js:7 png:7 woff2:4 woff:3 json:2 txt:1 ico:1 fnt:1 ttf:1
+mancala,68960773ef3fa308ef1aaa93,Catch 'n Cash,179,179,7947071,0,,webp:37 ogg:34 svg:32 skel:20 atlas:20 css:8 js:7 png:7 woff2:4 woff:4 json:2 txt:1 ico:1 fnt:1 ttf:1
 mancala,689607dc6427279b90bdf060,Mariachi Afortunado,181,181,9414525,0,,ogg:48 svg:32 png:21 skel:17 atlas:17 webp:17 js:7 css:7 json:4 woff:4 woff2:3 txt:1 ico:1 xml:1 ttf:1
 mancala,6896082f4d0d6a4a33fcb1b9,Fruityliner 100,146,146,6655140,0,,svg:30 ogg:27 png:17 skel:15 atlas:15 webp:15 js:7 css:7 woff:4 woff2:3 json:2 txt:1 ico:1 xml:1 ttf:1
 mancala,6896068d4d0d6a4a33fcb12b,Bank Maker,261,261,10045061,0,,ogg:51 skel:37 atlas:37 webp:37 png:35 svg:32 js:7 css:7 json:4 xml:4 woff:4 woff2:3 txt:1 ico:1 ttf:1
@@ -77,7 +77,7 @@ mancala,6896069e4d0d6a4a33fcb132,Diego's Spicy Truck,274,274,11189067,0,,ogg:56 
 mancala,689606adef3fa308ef1aaa4d,Money Booster,268,268,11554088,0,,ogg:51 png:40 skel:37 atlas:37 webp:37 svg:32 js:7 css:7 xml:7 woff:4 woff2:3 json:3 txt:1 ico:1 ttf:1
 mancala,689606b44d0d6a4a33fcb139,Caishen Gold: Infinity Dragon,198,198,9873127,0,,ogg:50 svg:32 png:24 skel:20 atlas:20 webp:20 js:7 css:7 json:6 woff:4 woff2:3 xml:2 txt:1 ico:1 ttf:1
 mancala,689606d14d0d6a4a33fcb147,Ocean Legacy,170,170,9621212,0,,svg:32 ogg:24 webp:22 png:21 skel:21 atlas:21 js:7 css:7 woff:4 woff2:3 xml:3 json:2 txt:1 ico:1 ttf:1
-mancala,6896073eef3fa308ef1aaa77,Power of Zeus,153,153,12832413,0,,ogg:56 skel:24 atlas:24 webp:24 js:5 css:5 png:5 woff2:3 json:2 xml:2 txt:1 ttf:1 woff:1
+mancala,6896073eef3fa308ef1aaa77,Power of Zeus,154,154,12847499,0,,ogg:56 skel:24 atlas:24 webp:24 js:5 css:5 png:5 woff2:3 json:2 xml:2 txt:1 ico:1 ttf:1 woff:1
 mancala,6896075aef3fa308ef1aaa85,Code of Fortune,150,150,9658662,0,,svg:30 ogg:19 skel:19 atlas:19 webp:19 png:14 css:8 js:7 woff:4 woff2:3 json:3 ttf:2 txt:1 ico:1 xml:1
 mancala,689607624d0d6a4a33fcb16b,Draco's Gold,181,181,11759493,0,,ogg:39 svg:32 png:24 skel:19 atlas:19 webp:19 js:7 css:7 woff:4 woff2:3 xml:3 json:2 txt:1 ico:1 ttf:1
 mancala,689607abef3fa308ef1aaa9a,Era of Jinlong,134,134,6229937,0,,svg:30 png:25 ogg:17 skel:12 atlas:12 webp:11 js:7 css:7 woff:4 woff2:3 json:2 txt:1 ico:1 xml:1 ttf:1
@@ -91,15 +91,21 @@ mancala,689606bbef3fa308ef1aaa54,Coin Craze Jackpot,222,222,10905196,0,,ogg:51 s
 mancala,689606c2ef3fa308ef1aaa5b,Midas: Hand of Fortune,180,180,9739592,0,,ogg:39 svg:32 png:25 skel:18 atlas:18 webp:18 js:7 css:7 woff:4 woff2:3 json:3 xml:3 txt:1 ico:1 ttf:1
 mancala,689606deef3fa308ef1aaa62,Jackpot VIP,223,223,10518129,0,,ogg:51 svg:32 skel:28 atlas:28 webp:28 png:26 js:7 css:7 woff:4 woff2:3 json:3 xml:3 txt:1 ico:1 ttf:1
 mancala,689606f8ef3fa308ef1aaa69,Fruityliner XXL,167,167,7128285,0,,ogg:37 svg:32 png:20 skel:17 atlas:17 webp:17 js:7 css:7 woff:4 woff2:3 json:2 txt:1 xml:1 ttf:1 ico:1
-mancala,6896074c6427279b90bdf03c,Asgard Legends,83,83,5508404,0,,ogg:41 skel:19 css:5 js:5 woff2:3 json:3 png:2 txt:1 ttf:1 woff:1 ico:1 xml:1
-mancala,689608104d0d6a4a33fcb1a4,Mighty Egypt Riches,84,84,4507126,0,,ogg:39 skel:20 js:5 css:5 woff2:3 json:3 atlas:3 png:2 txt:1 ttf:1 woff:1 fnt:1
+mancala,68960745ef3fa308ef1aaa7e,Golden Mine,170,170,9246137,0,,ogg:41 svg:32 png:18 webp:18 skel:17 atlas:17 js:7 css:7 woff:4 woff2:3 json:2 txt:1 ico:1 xml:1 ttf:1
+mancala,6896074c6427279b90bdf03c,Asgard Legends,185,185,12291039,0,,ogg:41 svg:32 png:24 skel:20 atlas:20 webp:20 js:7 css:7 woff:4 woff2:3 json:3 txt:1 ico:1 xml:1 ttf:1
+mancala,689607ea6427279b90bdf067,Monkey King: Path of Treasure,180,180,10456334,0,,ogg:45 svg:32 png:20 skel:18 atlas:18 webp:18 js:7 css:7 json:4 woff:4 woff2:3 txt:1 ico:1 xml:1 ttf:1
+mancala,689608104d0d6a4a33fcb1a4,Mighty Egypt Riches,190,190,9066417,0,,ogg:39 svg:32 png:25 skel:22 atlas:22 webp:22 js:7 css:7 woff:4 woff2:3 json:3 txt:1 ico:1 fnt:1 ttf:1
+mancala,68960828ef3fa308ef1aaac4,The Last Quack,207,207,6216510,0,,ogg:55 svg:32 png:26 skel:20 atlas:20 webp:20 css:8 js:7 json:6 woff2:4 woff:4 xml:2 txt:1 ico:1 ttf:1
+mancala,6896083e4d0d6a4a33fcb1c0,Fruityliner 5,118,118,5636007,0,,svg:30 ogg:19 png:16 skel:9 atlas:9 webp:8 js:7 css:7 woff:4 woff2:3 json:2 txt:1 ico:1 xml:1 ttf:1
+mancala,689606c94d0d6a4a33fcb140,Mystic Burst,178,178,11237760,0,,svg:32 ogg:24 skel:23 atlas:23 webp:23 png:22 css:8 js:7 json:4 woff:4 woff2:3 xml:2 txt:1 ico:1 ttf:1
+mancala,689606ef6427279b90bdf019,Croco el Loco,127,127,7505881,0,,ogg:44 skel:19 atlas:19 webp:19 js:5 css:5 png:5 woff2:3 json:3 txt:1 ico:1 xml:1 ttf:1 woff:1
 mancala,68960801ef3fa308ef1aaab6,Cash Legion,254,254,10513012,0,,ogg:60 png:33 skel:33 atlas:33 webp:33 svg:32 css:8 js:7 woff:4 woff2:3 json:3 ttf:2 txt:1 ico:1 xml:1
-mancala,689607b24d0d6a4a33fcb18e,Fruityliner Joker,173,173,7386831,0,,ogg:43 svg:32 png:22 skel:16 atlas:16 webp:16 css:7 js:7 woff:4 woff2:3 json:3 txt:1 ttf:1 ico:1 xml:1
-mancala,689607c1ef3fa308ef1aaaa1,Santa the Slayer,193,193,10259215,0,,ogg:44 svg:32 png:25 skel:21 atlas:21 webp:21 css:7 js:7 woff:4 woff2:3 xml:3 json:2 txt:1 ttf:1 ico:1
-mancala,689607fa4d0d6a4a33fcb19d,Sharky Frenzy,193,193,9476320,0,,ogg:54 svg:32 skel:20 atlas:20 webp:20 png:15 css:7 js:7 woff:4 woff2:3 json:3 xml:3 jpg:2 txt:1 ttf:1 ico:1
+mancala,689607b24d0d6a4a33fcb18e,Fruityliner Joker,173,173,7386831,0,,ogg:43 svg:32 png:22 skel:16 atlas:16 webp:16 js:7 css:7 woff:4 woff2:3 json:3 txt:1 ico:1 xml:1 ttf:1
+mancala,689607c1ef3fa308ef1aaaa1,Santa the Slayer,193,193,10259215,0,,ogg:44 svg:32 png:25 skel:21 atlas:21 webp:21 js:7 css:7 woff:4 woff2:3 xml:3 json:2 txt:1 ico:1 ttf:1
+mancala,689607fa4d0d6a4a33fcb19d,Sharky Frenzy,193,193,9476320,0,,ogg:54 svg:32 skel:20 atlas:20 webp:20 png:15 js:7 css:7 woff:4 woff2:3 json:3 xml:3 jpg:2 txt:1 ico:1 ttf:1
 mancala,6896071b6427279b90bdf02e,Mio & Neko Rock,217,217,9472300,0,,ogg:52 svg:32 png:29 skel:25 atlas:25 webp:25 js:7 css:7 woff:4 woff2:3 json:3 xml:2 txt:1 ico:1 ttf:1
-mancala,6896077b4d0d6a4a33fcb172,Book of Runes,107,107,10275078,0,,ogg:34 skel:15 atlas:15 webp:15 css:5 png:5 js:5 woff2:3 woff:3 json:3 txt:1 ttf:1 ico:1 fnt:1
-mancala,6896079b4d0d6a4a33fcb180,Fruits and Bombs,190,190,7480396,0,,ogg:39 svg:32 png:25 skel:22 atlas:22 webp:22 js:7 css:7 woff:4 woff2:3 json:3 txt:1 ico:1 ttf:1 fnt:1
+mancala,6896077b4d0d6a4a33fcb172,Book of Runes,171,171,11792158,0,,ogg:34 svg:32 png:23 skel:18 atlas:18 webp:18 js:7 css:7 woff:4 woff2:3 json:3 txt:1 ico:1 fnt:1 ttf:1
+mancala,6896079b4d0d6a4a33fcb180,Fruits and Bombs,190,190,7480396,0,,ogg:39 svg:32 png:25 skel:22 atlas:22 webp:22 js:7 css:7 woff:4 woff2:3 json:3 txt:1 ico:1 fnt:1 ttf:1
 mancala,68960808ef3fa308ef1aaabd,Buffalo Goes Wild,194,194,9927331,0,,ogg:45 svg:32 png:25 skel:21 atlas:21 webp:21 js:7 css:7 woff:4 woff2:3 xml:3 json:2 txt:1 ico:1 ttf:1
 mancala,6896084f4d0d6a4a33fcb1ce,Wild Velvet,201,201,8081141,0,,ogg:60 svg:32 png:22 skel:20 atlas:20 webp:20 js:7 css:7 woff:4 woff2:3 json:2 txt:1 ico:1 xml:1 ttf:1
-mancala,689608ae4d0d6a4a33fcb1e3,#BarsAndBells,136,136,5103047,0,,svg:30 png:25 ogg:19 skel:12 atlas:12 webp:11 js:7 css:7 woff:4 woff2:3 json:2 txt:1 ico:1 ttf:1 xml:1
+mancala,689608ae4d0d6a4a33fcb1e3,#BarsAndBells,136,136,5103047,0,,svg:30 png:25 ogg:19 skel:12 atlas:12 webp:11 js:7 css:7 woff:4 woff2:3 json:2 txt:1 ico:1 xml:1 ttf:1
