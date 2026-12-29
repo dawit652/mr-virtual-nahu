@@ -58,7 +58,19 @@ PROVIDER_HOSTS = {
 ALWAYS_OK = ("fonts.googleapis.com", "fonts.gstatic.com")
 # What a fully loaded game of each provider looks like, so a short capture is
 # flagged instead of being recorded as though it were the whole game.
-LOOKS_LOADED = {"mancala": ("svg", 20), "2j": ("doj", 40), "inout": ("png", 10)}
+# The fewest files of one type that a COMPLETE game of this provider has. Set
+# from measured games, not guessed: InOut's games run from 25 to 232 files and
+# from 2 to 76 .png, so the smallest complete one (Mines, 2 .png) sets the limit.
+# An earlier guess of 10 would have failed Plinko, which has 4. A limit this low
+# only catches a load that stopped very early, which is the honest reach of a
+# count when a provider's games genuinely vary this much.
+LOOKS_LOADED = {"mancala": ("svg", 20), "2j": ("doj", 40), "inout": ("png", 2)}
+
+# Requests a game makes only after it is well under way. Seeing one is evidence
+# that the game got past loading; NOT seeing one proves nothing, because
+# complete games skip them too (InOut's Sugar Daddy and Twist New Year never
+# asked for tournaments). So these are recorded, never used to accuse.
+SIGNS_OF_PROGRESS = {"inout": ("/api/tournaments/",)}
 
 # Files a complete game fetches near the END of its load, so their absence is
 # positive evidence that the load stopped early rather than a guess from counts.
@@ -333,6 +345,8 @@ def main() -> int:
             time.sleep(8)
     resources, withheld, outside, seen, waited, why = best
 
+    got_far = sorted({sign for sign in SIGNS_OF_PROGRESS.get(a.provider, ())
+                      if any(sign in r["url"] for r in resources)})
     reason, certain = short_reason(a.provider, resources)
     short_of, unconfirmed, no_game = None, None, None
     if never_opened(resources):
@@ -377,6 +391,7 @@ def main() -> int:
         "looks_incomplete": short_of,
         "unconfirmed": unconfirmed,
         "never_opened": no_game,
+        "got_far": got_far,
         "files_per_try": counts,
         "resources": resources,
     }, indent=1), encoding="utf-8")
@@ -392,6 +407,9 @@ def main() -> int:
         print("  " + unconfirmed)
     if no_game:
         print("  " + no_game)
+    if got_far and (short_of or unconfirmed):
+        print(f"  but it did ask for {', '.join(got_far)}, which a game reaches only "
+              "once it is well under way")
     if not files:
         print("  still nothing after retrying. Run this game again later.")
         return 2

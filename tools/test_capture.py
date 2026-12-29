@@ -70,7 +70,11 @@ def error_page(n=4, favicon=False):
 
 
 def read(out):
-    return json.loads((out / "mancala__g1.json").read_text())
+    """The one manifest the run wrote, whichever provider it was for."""
+    written = sorted(out.glob("*.json"))
+    if len(written) != 1:
+        raise AssertionError(f"expected one manifest in {out}, found {len(written)}")
+    return json.loads(written[0].read_text())
 
 
 def main() -> int:
@@ -162,6 +166,29 @@ def main() -> int:
         fails.append(f"a short count off one try should exit 4, got {code}")
     if m1["looks_incomplete"]:
         fails.append("a short count off one try must not be called part-loaded")
+
+    # 3f. InOut's limit comes from its smallest complete game, 2 .png files.
+    def pngs(n, extra=()):
+        return ([{"url": f"https://golden-eggs.games/p{i}.png", "type": "png",
+                  "download": True} for i in range(n)]
+                + [{"url": u, "type": "json", "download": True} for u in extra])
+
+    outp = pathlib.Path(tempfile.mkdtemp())
+    code, _ = run_capture(cap, [pngs(2)], provider="inout", out=outp)
+    if read(outp)["looks_incomplete"] or code == 3:
+        fails.append("the smallest complete InOut game was flagged")
+
+    outq = pathlib.Path(tempfile.mkdtemp())
+    code, _ = run_capture(cap, [pngs(1), pngs(0)], provider="inout", out=outq)
+    if code != 3:
+        fails.append(f"an InOut load that stopped at once should exit 3, got {code}")
+
+    # 3g. A sign the game got well under way is recorded, never used to accuse.
+    outr = pathlib.Path(tempfile.mkdtemp())
+    run_capture(cap, [pngs(1, extra=["https://golden-eggs.games/api/tournaments/list"])],
+                provider="inout", out=outr, tries=1)
+    if read(outr)["got_far"] != ["/api/tournaments/"]:
+        fails.append("the sign that a game got under way was not recorded")
 
     # 3. Short and identical every try: not settled either way, exit 4.
     #    A game frozen on its loading screen looks exactly like a small one here,
