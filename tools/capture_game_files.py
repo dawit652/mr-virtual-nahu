@@ -343,7 +343,15 @@ def main() -> int:
         short_of = reason
     elif reason:
         tops = sorted(counts, reverse=True)
-        if len(tops) >= 2 and tops[0] == tops[1] and tops[0] > 0:
+        if len(tops) < 2:
+            # One try says nothing either way: a provider's games may simply be
+            # this size. InOut's Aviafly was called part-loaded off a single try
+            # of 42 files when InOut games run that small. Leave it unsettled and
+            # let whoever runs this try again.
+            unconfirmed = (reason + f", on a single try of {tops[0] if tops else 0} "
+                           "files. One try cannot tell a small game from a short "
+                           "load: run it again")
+        elif tops[0] == tops[1] and tops[0] > 0:
             # Tries that agree do NOT prove the game is small. A game frozen on
             # its loading screen returns the same count every time too: Asgard
             # Legends listed 83 three times while stuck at 5%, then 124 with

@@ -151,6 +151,18 @@ def main() -> int:
     if mb["never_opened"]:
         fails.append("a full game was wrongly called never opened")
 
+    # 3e. A short count off a SINGLE try is not settled either. The runner on the
+    #     device uses --tries 1, so this was calling small games part-loaded.
+    out1 = pathlib.Path(tempfile.mkdtemp())
+    code, n = run_capture(cap, [svgs(4)], out=out1, tries=1)
+    m1 = read(out1)
+    if n != 1:
+        fails.append(f"--tries 1 should capture once, did {n}")
+    if code != 4:
+        fails.append(f"a short count off one try should exit 4, got {code}")
+    if m1["looks_incomplete"]:
+        fails.append("a short count off one try must not be called part-loaded")
+
     # 3. Short and identical every try: not settled either way, exit 4.
     #    A game frozen on its loading screen looks exactly like a small one here,
     #    so it must not be passed as whole.
