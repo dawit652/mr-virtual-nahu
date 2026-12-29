@@ -1,0 +1,93 @@
+provider,id,name,files_listed,files_saved,bytes,failed_files,failure_reasons,file_types
+2j,1035,FAFAFA,185,185,25252323,0,,json:90 other:70 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
+2j,2024,SABONG,171,171,29561422,0,,json:90 other:55 js:14 zip:5 ttf:3 css:1 png:1 gif:1 ico:1
+inout,jokers-clash-v2,Joker Clash,161,161,33225999,0,,mp3:59 json:41 png:36 atlas:12 js:6 css:2 woff2:2 stylesheet:1 svg:1 ico:1
+inout,plinko,Plinko 1000,31,31,7751060,0,,js:10 mp3:4 png:4 css:3 svg:3 stylesheet:2 json:2 woff2:2 ico:1
+livevegas,11,Speed BlackJack C,98,98,5832065,0,,svg:50 webp:11 mp3:9 png:9 js:5 avif:4 otf:4 css:3 jpg:2 json:1
+livevegas,vip:5,Russian Poker,27,27,13366092,0,,js:12 svg:4 otf:4 css:3 png:2 webp:1 mp3:1
+livevegas,vip:12,Texas Ultimate,29,29,13374669,0,,js:14 svg:4 otf:4 css:3 png:2 webp:1 mp3:1
+livevegas,vip:3,Texas Holdem,29,29,13363554,0,,js:14 svg:4 otf:4 css:3 png:2 webp:1 mp3:1
+livevegas,10,Texas Hold'em Multiplayer,24,23,7612413,1,HTTP 403 x1,mp3:7 otf:5 svg:4 js:4 css:2 avif:1
+livevegas,23:1,Live Roulette,27,27,3515402,0,,svg:7 mp3:7 js:4 otf:4 css:3 avif:1 webp:1
+livevegas,23:500,Live Roulette X500,27,27,3515402,0,,svg:7 mp3:7 js:4 otf:4 css:3 avif:1 webp:1
+livevegas,23:1000,Live Roulette X1000,27,27,3515402,0,,svg:7 mp3:7 js:4 otf:4 css:3 avif:1 webp:1
+livevegas,23:2000,Live Roulette X2000,27,27,3515402,0,,svg:7 mp3:7 js:4 otf:4 css:3 avif:1 webp:1
+livevegas,23:5000,Live Roulette X5000,27,27,3515402,0,,svg:7 mp3:7 js:4 otf:4 css:3 avif:1 webp:1
+livevegas,24:1,Auto Roulette Retro,27,27,3515402,0,,svg:7 mp3:7 js:4 otf:4 css:3 avif:1 webp:1
+livevegas,24:500,Auto Roulette Retro X500,27,27,3515402,0,,svg:7 mp3:7 js:4 otf:4 css:3 avif:1 webp:1
+livevegas,24:1000,Auto Roulette Retro X1000,27,27,3515402,0,,svg:7 mp3:7 js:4 otf:4 css:3 avif:1 webp:1
+livevegas,24:2000,Auto Roulette Retro X2000,27,27,3515402,0,,svg:7 mp3:7 js:4 otf:4 css:3 avif:1 webp:1
+livevegas,24:5000,Auto Roulette Retro X5000,27,27,3515402,0,,svg:7 mp3:7 js:4 otf:4 css:3 avif:1 webp:1
+livevegas,29,BlackJack A,98,98,5832065,0,,svg:50 webp:11 mp3:9 png:9 js:5 avif:4 otf:4 css:3 jpg:2 json:1
+livevegas,30,BlackJack B,26,26,3154634,0,,mp3:9 js:5 svg:4 otf:4 css:3 avif:1
+livevegas,33:1,Auto Roulette,27,27,3515402,0,,svg:7 mp3:7 js:4 otf:4 css:3 avif:1 webp:1
+livevegas,33:500,Auto Roulette X500,27,27,3515402,0,,svg:7 mp3:7 js:4 otf:4 css:3 avif:1 webp:1
+livevegas,33:1000,Auto Roulette X1000,27,27,3515402,0,,svg:7 mp3:7 js:4 otf:4 css:3 avif:1 webp:1
+livevegas,33:2000,Auto Roulette X2000,27,27,3515402,0,,svg:7 mp3:7 js:4 otf:4 css:3 avif:1 webp:1
+livevegas,33:5000,Auto Roulette X5000,27,27,3515402,0,,svg:7 mp3:7 js:4 otf:4 css:3 avif:1 webp:1
+livevegas,47:1,Auto Roulette Arctic,27,27,3515402,0,,svg:7 mp3:7 js:4 otf:4 css:3 avif:1 webp:1
+livevegas,47:500,Auto Roulette Arctic X500,27,27,3515402,0,,svg:7 mp3:7 js:4 otf:4 css:3 avif:1 webp:1
+livevegas,47:1000,Auto Roulette Arctic X1000,27,27,3515402,0,,svg:7 mp3:7 js:4 otf:4 css:3 avif:1 webp:1
+livevegas,47:2000,Auto Roulette Arctic X2000,27,27,3515402,0,,svg:7 mp3:7 js:4 otf:4 css:3 avif:1 webp:1
+livevegas,47:5000,Auto Roulette Arctic X5000,27,27,3515402,0,,svg:7 mp3:7 js:4 otf:4 css:3 avif:1 webp:1
+livevegas,54:2,Fusion Roulette,26,26,3514584,0,,mp3:7 svg:6 js:4 otf:4 css:3 avif:1 webp:1
+livevegas,56,BlackJack De Luxe A,98,98,5832065,0,,svg:50 webp:11 mp3:9 png:9 js:5 avif:4 otf:4 css:3 jpg:2 json:1
+livevegas,57,BlackJack De Luxe B,98,98,5832065,0,,svg:50 webp:11 mp3:9 png:9 js:5 avif:4 otf:4 css:3 jpg:2 json:1
+livevegas,58:1,Roulette De Luxe,27,27,3515402,0,,svg:7 mp3:7 js:4 otf:4 css:3 avif:1 webp:1
+livevegas,58:500,Roulette De Luxe X500,27,27,3515402,0,,svg:7 mp3:7 js:4 otf:4 css:3 avif:1 webp:1
+livevegas,58:1000,Roulette De Luxe X1000,27,27,3515402,0,,svg:7 mp3:7 js:4 otf:4 css:3 avif:1 webp:1
+livevegas,58:2000,Roulette De Luxe X2000,27,27,3515402,0,,svg:7 mp3:7 js:4 otf:4 css:3 avif:1 webp:1
+livevegas,58:5000,Roulette De Luxe X5000,27,27,3515402,0,,svg:7 mp3:7 js:4 otf:4 css:3 avif:1 webp:1
+livevegas,64,BlackJack Aura A,98,98,5832164,0,,svg:50 webp:11 mp3:9 png:9 js:5 avif:4 otf:4 css:3 jpg:2 json:1
+livevegas,65,BlackJack Aura B,98,98,5832164,0,,svg:50 webp:11 mp3:9 png:9 js:5 avif:4 otf:4 css:3 jpg:2 json:1
+livevegas,66,BlackJack Aura C,98,98,5832164,0,,svg:50 webp:11 mp3:9 png:9 js:5 avif:4 otf:4 css:3 jpg:2 json:1
+livevegas,67,BlackJack Aura D,35,35,4814785,0,,mp3:9 png:6 svg:5 js:5 otf:4 css:3 avif:2 json:1
+livevegas,68,BlackJack Vip A,98,98,5832065,0,,svg:50 webp:11 mp3:9 png:9 js:5 avif:4 otf:4 css:3 jpg:2 json:1
+livevegas,69,BlackJack VIP B,98,98,5832065,0,,svg:50 webp:11 mp3:9 png:9 js:5 avif:4 otf:4 css:3 jpg:2 json:1
+livevegas,3:5,Russian Poker,31,31,13631084,0,,js:12 png:7 svg:4 otf:4 css:3 webp:1
+livevegas,3:12,Texas Ultimate,34,34,13707370,0,,js:14 png:7 svg:4 otf:4 css:3 webp:1 mp3:1
+livevegas,3:3,Texas Holdem,34,34,13696255,0,,js:14 png:7 svg:4 otf:4 css:3 webp:1 mp3:1
+livevegas,20:5,Russian Poker,32,32,13698793,0,,js:12 png:7 svg:4 otf:4 css:3 webp:1 mp3:1
+livevegas,20:12,Texas Ultimate,34,34,13707370,0,,js:14 png:7 svg:4 otf:4 css:3 webp:1 mp3:1
+livevegas,20:3,Texas Holdem,34,34,13696255,0,,js:14 png:7 svg:4 otf:4 css:3 webp:1 mp3:1
+livevegas,13:5,Russian Poker,32,32,13698793,0,,js:12 png:7 svg:4 otf:4 css:3 webp:1 mp3:1
+livevegas,13:12,Texas Ultimate,34,34,13707370,0,,js:14 png:7 svg:4 otf:4 css:3 webp:1 mp3:1
+livevegas,13:3,Texas Holdem,34,34,13696255,0,,js:14 png:7 svg:4 otf:4 css:3 webp:1 mp3:1
+livevegas,14:5,Russian Poker,32,32,13698793,0,,js:12 png:7 svg:4 otf:4 css:3 webp:1 mp3:1
+livevegas,14:12,Texas Ultimate,34,34,13707370,0,,js:14 png:7 svg:4 otf:4 css:3 webp:1 mp3:1
+livevegas,14:3,Texas Holdem,34,34,13696255,0,,js:14 png:7 svg:4 otf:4 css:3 webp:1 mp3:1
+mancala,65535239fc729ffd2a2f6b1e,Buccaneer Royale,204,204,10665823,0,,ogg:52 svg:32 png:28 skel:21 atlas:21 webp:21 js:7 css:7 woff:4 woff2:3 json:3 xml:2 manifest:1 ico:1 ttf:1
+mancala,682de338c148bd4eb1cca76f,Giga Genie,212,212,11244188,0,,ogg:62 svg:32 png:24 skel:22 atlas:22 webp:22 js:7 css:7 woff:4 woff2:3 json:3 txt:1 ico:1 xml:1 ttf:1
+mancala,682de31cab5289f62b63c5d4,Majestic Wolf,189,189,9727294,0,,ogg:44 svg:30 png:24 skel:21 atlas:21 webp:21 js:7 css:7 woff:4 woff2:3 json:2 xml:2 txt:1 ico:1 ttf:1
+mancala,6542226fc725530e94509e1f,Book of Wealth II,160,160,9846212,0,,ogg:35 svg:32 skel:17 atlas:17 webp:17 png:14 js:7 css:7 woff:4 woff2:3 json:3 txt:1 xml:1 ttf:1 ico:1
+mancala,689607294d0d6a4a33fcb15d,Juicy Fever,153,153,11061017,0,,svg:32 ogg:22 png:18 skel:18 atlas:18 webp:18 js:7 css:7 woff:4 woff2:3 json:2 txt:1 ico:1 xml:1 ttf:1
+mancala,67d2a5d3842cc14ad54c8819,Astro Jewels,173,173,8287842,0,,ogg:39 svg:32 skel:21 atlas:21 webp:21 png:11 js:7 css:7 woff:4 woff2:3 json:3 txt:1 ico:1 fnt:1 ttf:1
+mancala,689607364d0d6a4a33fcb164,Fire Fruits Fusion,172,172,9868862,0,,ogg:38 svg:32 png:20 skel:18 atlas:18 webp:18 js:7 css:7 woff:5 woff2:3 json:2 txt:1 ico:1 xml:1 ttf:1
+mancala,689607546427279b90bdf043,Record Breaker,175,175,7385043,0,,ogg:42 svg:32 png:21 skel:17 atlas:17 webp:17 js:7 css:7 json:4 woff:4 woff2:3 txt:1 ico:1 xml:1 ttf:1
+mancala,6896076aef3fa308ef1aaa8c,Jīn Yùn Mǎn Mǎn,190,190,8916465,0,,ogg:42 svg:32 png:27 skel:20 atlas:20 webp:20 js:7 css:7 json:4 woff:4 woff2:3 txt:1 ico:1 xml:1 ttf:1
+mancala,6896078a6427279b90bdf04b,CoinSpin Fever,181,181,12271836,0,,ogg:42 svg:32 skel:20 atlas:20 webp:20 png:19 js:7 css:7 woff:5 woff2:3 json:2 txt:1 ico:1 xml:1 ttf:1
+mancala,689607a24d0d6a4a33fcb187,Epic Tower,197,197,11535316,0,,ogg:48 svg:32 png:26 skel:21 atlas:21 webp:21 js:7 css:7 woff:4 woff2:3 json:3 txt:1 ico:1 xml:1 ttf:1
+mancala,689607216427279b90bdf035,Gemblitz Bonanza,195,195,9973665,0,,ogg:45 svg:32 skel:23 atlas:23 webp:23 png:21 js:7 css:7 woff:5 woff2:3 json:2 txt:1 ico:1 xml:1 ttf:1
+mancala,68960730ef3fa308ef1aaa70,Goldie at Oktoberfest,203,203,8831559,0,,ogg:59 svg:32 png:22 skel:21 atlas:21 webp:21 js:7 css:7 woff:4 woff2:3 json:2 txt:1 ico:1 xml:1 ttf:1
+mancala,68960773ef3fa308ef1aaa93,Catch 'n Cash,179,178,7853055,1,connection failed x1,webp:37 ogg:34 svg:32 skel:20 atlas:20 css:8 js:7 png:7 woff2:4 woff:3 json:2 txt:1 ico:1 fnt:1 ttf:1
+mancala,689607dc6427279b90bdf060,Mariachi Afortunado,181,181,9414525,0,,ogg:48 svg:32 png:21 skel:17 atlas:17 webp:17 js:7 css:7 json:4 woff:4 woff2:3 txt:1 ico:1 xml:1 ttf:1
+mancala,6896082f4d0d6a4a33fcb1b9,Fruityliner 100,146,146,6655140,0,,svg:30 ogg:27 png:17 skel:15 atlas:15 webp:15 js:7 css:7 woff:4 woff2:3 json:2 txt:1 ico:1 xml:1 ttf:1
+mancala,6896068d4d0d6a4a33fcb12b,Bank Maker,261,261,10045061,0,,ogg:51 skel:37 atlas:37 webp:37 png:35 svg:32 js:7 css:7 json:4 xml:4 woff:4 woff2:3 txt:1 ico:1 ttf:1
+mancala,6896069e4d0d6a4a33fcb132,Diego's Spicy Truck,274,274,11189067,0,,ogg:56 png:38 skel:38 atlas:38 webp:38 svg:32 js:7 css:7 xml:6 json:4 woff:4 woff2:3 txt:1 ico:1 ttf:1
+mancala,689606adef3fa308ef1aaa4d,Money Booster,268,268,11554088,0,,ogg:51 png:40 skel:37 atlas:37 webp:37 svg:32 js:7 css:7 xml:7 woff:4 woff2:3 json:3 txt:1 ico:1 ttf:1
+mancala,689606b44d0d6a4a33fcb139,Caishen Gold: Infinity Dragon,198,198,9873127,0,,ogg:50 svg:32 png:24 skel:20 atlas:20 webp:20 js:7 css:7 json:6 woff:4 woff2:3 xml:2 txt:1 ico:1 ttf:1
+mancala,689606d14d0d6a4a33fcb147,Ocean Legacy,170,170,9621212,0,,svg:32 ogg:24 webp:22 png:21 skel:21 atlas:21 js:7 css:7 woff:4 woff2:3 xml:3 json:2 txt:1 ico:1 ttf:1
+mancala,6896073eef3fa308ef1aaa77,Power of Zeus,153,153,12832413,0,,ogg:56 skel:24 atlas:24 webp:24 js:5 css:5 png:5 woff2:3 json:2 xml:2 txt:1 ttf:1 woff:1
+mancala,6896075aef3fa308ef1aaa85,Code of Fortune,150,150,9658662,0,,svg:30 ogg:19 skel:19 atlas:19 webp:19 png:14 css:8 js:7 woff:4 woff2:3 json:3 ttf:2 txt:1 ico:1 xml:1
+mancala,689607624d0d6a4a33fcb16b,Draco's Gold,181,181,11759493,0,,ogg:39 svg:32 png:24 skel:19 atlas:19 webp:19 js:7 css:7 woff:4 woff2:3 xml:3 json:2 txt:1 ico:1 ttf:1
+mancala,689607abef3fa308ef1aaa9a,Era of Jinlong,134,134,6229937,0,,svg:30 png:25 ogg:17 skel:12 atlas:12 webp:11 js:7 css:7 woff:4 woff2:3 json:2 txt:1 ico:1 xml:1 ttf:1
+mancala,689607036427279b90bdf020,Book of Wealth III,223,223,12267065,0,,ogg:39 skel:33 atlas:33 webp:33 svg:32 png:25 js:7 css:7 woff:4 woff2:3 json:2 xml:2 txt:1 ico:1 ttf:1
+mancala,6896070a6427279b90bdf027,Neon Craze,202,202,12007357,0,,ogg:32 svg:32 png:27 skel:27 atlas:27 webp:27 css:8 js:7 woff:4 woff2:3 json:3 ttf:2 txt:1 ico:1 xml:1
+mancala,689607c8ef3fa308ef1aaaa8,Eternal Dynasty,192,192,8383696,0,,ogg:40 svg:32 png:24 skel:23 atlas:23 webp:23 js:7 css:7 woff:4 woff2:3 json:2 txt:1 ico:1 xml:1 ttf:1
+mancala,689607ce4d0d6a4a33fcb195,Fruityliner X,136,136,6078723,0,,svg:30 ogg:25 png:18 skel:12 atlas:12 webp:12 js:7 css:7 woff:4 woff2:3 json:2 txt:1 ico:1 xml:1 ttf:1
+mancala,68960695ef3fa308ef1aaa46,UltraXtreme 777,207,207,7818374,0,,ogg:43 svg:32 skel:26 atlas:26 webp:26 png:24 js:7 css:7 woff:4 woff2:3 json:3 xml:3 txt:1 ico:1 ttf:1
+mancala,689606a56427279b90bdf012,Hot Numbers,140,140,7220422,0,,svg:30 ogg:19 skel:18 atlas:18 webp:18 png:10 js:7 css:7 woff:4 woff2:3 json:2 txt:1 ico:1 xml:1 ttf:1
+mancala,689606bbef3fa308ef1aaa54,Coin Craze Jackpot,222,222,10905196,0,,ogg:51 svg:32 png:29 skel:25 atlas:25 webp:25 js:7 css:7 xml:6 woff:5 json:4 woff2:3 txt:1 ico:1 ttf:1
+mancala,689606c2ef3fa308ef1aaa5b,Midas: Hand of Fortune,180,180,9739592,0,,ogg:39 svg:32 png:25 skel:18 atlas:18 webp:18 js:7 css:7 woff:4 woff2:3 json:3 xml:3 txt:1 ico:1 ttf:1
+mancala,689606deef3fa308ef1aaa62,Jackpot VIP,223,223,10518129,0,,ogg:51 svg:32 skel:28 atlas:28 webp:28 png:26 js:7 css:7 woff:4 woff2:3 json:3 xml:3 txt:1 ico:1 ttf:1
+mancala,689606f8ef3fa308ef1aaa69,Fruityliner XXL,167,167,7128285,0,,ogg:37 svg:32 png:20 skel:17 atlas:17 webp:17 js:7 css:7 woff:4 woff2:3 json:2 txt:1 xml:1 ttf:1 ico:1
