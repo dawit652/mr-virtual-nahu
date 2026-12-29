@@ -14,8 +14,8 @@ code shared by many games of one provider are not downloaded or kept twice.
 Nothing here is committed: assets/ is git-ignored, because the files belong to
 the game companies and this repository is public.
 """
-import argparse, csv, hashlib, json, os, pathlib, re, shutil, sys, threading, time
-import urllib.error, urllib.request
+import argparse, csv, hashlib, http.client, json, os, pathlib, re, shutil, sys
+import threading, time, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) asset-inspector/1.0"
@@ -135,7 +135,10 @@ def main() -> int:
                     time.sleep(a.pause)
                     return ("row", (url, kind, n, dest.name,
                                     "saved" if attempt == 0 else f"saved on try {attempt + 1}"))
-                except (urllib.error.URLError, urllib.error.HTTPError, OSError, TimeoutError) as e:
+                # IncompleteRead and friends are HTTPException, not OSError, so a
+                # connection cut mid-file would otherwise crash instead of retrying.
+                except (urllib.error.URLError, urllib.error.HTTPError, OSError,
+                        TimeoutError, http.client.HTTPException) as e:
                     last = e
                     if isinstance(e, urllib.error.HTTPError) and e.code in FINAL:
                         break
