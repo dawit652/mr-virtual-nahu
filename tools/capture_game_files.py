@@ -220,7 +220,11 @@ def capture_once(a, browser: str, allowed) -> tuple:
 
 
 def main() -> int:
-    p = argparse.ArgumentParser()
+    p = argparse.ArgumentParser(
+        epilog="Exit codes: 0 the game looks whole; 1 nothing was captured; 3 caught "
+               "part-loaded, so run it again; 4 short, but every try listed the same "
+               "number of files, which is either a small game or one frozen on its "
+               "loading screen - look at the screen before calling it whole.")
     p.add_argument("--provider", required=True)
     p.add_argument("--id", required=True)
     p.add_argument("--name", default="")
