@@ -65,7 +65,19 @@ LOOKS_LOADED = {"mancala": ("svg", 20), "2j": ("doj", 40), "inout": ("png", 10)}
 # Mancala's were found by comparing two suspect games against 60 complete ones on
 # the device: both had every early shared file and none of the late ones.
 # rules.css appears in at least 90% of complete Mancala games.
-LATE_MARKERS = {"mancala": ("rules.css",)}
+#
+# "only_when" limits the test to one engine. Mancala has newer engines (mm1g,
+# mm2g, hk1s) that lay their files out differently: Cheese Chase, Kick of Fury
+# and Imperial Hoard were all complete - buttons present, jackpots and
+# tournaments requested - with no rules.css at all. Applying the marker to them
+# would call a finished game broken, so outside /prod/core/ it is not used and
+# the count decides instead.
+LATE_MARKERS = {"mancala": {"only_when": "/prod/core/", "files": ("rules.css",)}}
+
+# Cloudflare serves its own error page from here. A game whose every file came
+# from it never opened at all: its server answered with an error, so there is
+# nothing to judge complete or part-loaded.
+ERROR_PAGE = "/cdn-cgi/"
 
 
 def host_belongs(host: str, allowed) -> bool:
@@ -140,19 +152,32 @@ def file_names(resources) -> set:
     return out
 
 
+def never_opened(resources) -> bool:
+    """True when every file came from the host's error page, so no game loaded."""
+    got = [r for r in resources if r.get("download")]
+    return bool(got) and all(ERROR_PAGE in r["url"] for r in got)
+
+
 def short_reason(provider: str, resources):
     """(why this looks part-loaded, is that certain) - ("", False) if it looks whole.
 
     A missing late-stage file is certain enough to act on: a game cannot be
     playable without its rules panel or its buttons, however small it is. A low
-    file count is only a hint, because some games really are smaller.
+    file count is only a hint, because some games really are smaller, and the
+    marker applies only to the engine it was measured on.
     """
-    names = file_names(resources)
-    missing = [m for m in LATE_MARKERS.get(provider, ())
-               if not any(n == m or n.endswith("-" + m) or n.endswith("_" + m) for n in names)]
-    if missing:
-        return (f"it never fetched {', '.join(missing)}, which a fully loaded {provider} "
-                f"game asks for near the end of its load, so it stopped part way"), True
+    marker = LATE_MARKERS.get(provider)
+    if marker:
+        urls = [r["url"] for r in resources if r.get("download")]
+        if any(marker["only_when"] in u for u in urls):
+            names = file_names(resources)
+            missing = [m for m in marker["files"]
+                       if not any(n == m or n.endswith("-" + m) or n.endswith("_" + m)
+                                  for n in names)]
+            if missing:
+                return (f"it never fetched {', '.join(missing)}, which a fully loaded "
+                        f"{provider} game on this engine asks for near the end of its "
+                        f"load, so it stopped part way"), True
 
     want = LOOKS_LOADED.get(provider)
     if not want:
@@ -252,7 +277,8 @@ def capture_once(a, browser: str, allowed) -> tuple:
 def main() -> int:
     p = argparse.ArgumentParser(
         epilog="Exit codes: 0 the game looks whole; 1 nothing was captured; 3 caught "
-               "part-loaded, so run it again; 4 short, but every try listed the same "
+               "part-loaded, so run it again; 5 the game never opened, its server "
+               "answered with an error page; 4 short, but every try listed the same "
                "number of files, which is either a small game or one frozen on its "
                "loading screen - look at the screen before calling it whole.")
     p.add_argument("--provider", required=True)
@@ -302,8 +328,11 @@ def main() -> int:
     resources, withheld, outside, seen, waited, why = best
 
     reason, certain = short_reason(a.provider, resources)
-    short_of, unconfirmed = None, None
-    if reason and certain:
+    short_of, unconfirmed, no_game = None, None, None
+    if never_opened(resources):
+        no_game = ("the game never opened: every file came from the host's own error "
+                   "page, so its server refused rather than served the game")
+    elif reason and certain:
         # Evidence, not a guess: equal tries change nothing.
         short_of = reason
     elif reason:
@@ -333,6 +362,7 @@ def main() -> int:
         "hosts_not_this_provider": outside,
         "looks_incomplete": short_of,
         "unconfirmed": unconfirmed,
+        "never_opened": no_game,
         "files_per_try": counts,
         "resources": resources,
     }, indent=1), encoding="utf-8")
@@ -346,10 +376,12 @@ def main() -> int:
         print("  " + short_of)
     if unconfirmed:
         print("  " + unconfirmed)
+    if no_game:
+        print("  " + no_game)
     if not files:
         print("  still nothing after retrying. Run this game again later.")
         return 2
-    return 3 if short_of else (4 if unconfirmed else 0)
+    return 5 if no_game else (3 if short_of else (4 if unconfirmed else 0))
 
 
 if __name__ == "__main__":

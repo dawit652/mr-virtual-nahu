@@ -42,14 +42,23 @@ def run_capture(cap, per_try, provider="mancala", out=None, tries=2):
     return cap.main(), calls["n"]
 
 
-def svgs(n, rules=True):
-    """n .svg files, with the late-stage rules.css unless rules is False."""
-    out = [{"url": f"https://perfecttlos.com/a{i}.svg", "type": "svg", "download": True}
-           for i in range(n)]
+def svgs(n, rules=True, core=True):
+    """n .svg files for a Mancala game.
+
+    core picks the engine: /prod/core/ is the one rules.css was measured on,
+    and /prod/mm1g/ is a newer one that lays its files out differently.
+    """
+    base = "https://perfecttlos.com/prod/" + ("core" if core else "mm1g")
+    out = [{"url": f"{base}/a{i}.svg", "type": "svg", "download": True} for i in range(n)]
     if rules:
-        out.append({"url": "https://perfecttlos.com/css/rules.css", "type": "css",
-                    "download": True})
+        out.append({"url": f"{base}/css/rules.css", "type": "css", "download": True})
     return out
+
+
+def error_page(n=4):
+    """What a game whose server refused looks like: only Cloudflare's own files."""
+    return [{"url": f"https://perfecttlos.com/cdn-cgi/styles/e{i}.css", "type": "css",
+             "download": True} for i in range(n)]
 
 
 def read(out):
@@ -99,6 +108,34 @@ def main() -> int:
         fails.append("a missing late-stage file is evidence, so it must not be unconfirmed")
     if mm["looks_incomplete"] and "rules.css" not in mm["looks_incomplete"]:
         fails.append("the reason should name the file that never arrived")
+
+    # 3b. The same shape on a newer engine, where rules.css is not used at all.
+    #     Three complete games looked like this, so the marker must not fire.
+    oute = pathlib.Path(tempfile.mkdtemp())
+    code, _ = run_capture(cap, [svgs(40, rules=False, core=False)], out=oute)
+    me = read(oute)
+    if code == 3:
+        fails.append("a newer-engine game was wrongly called part-loaded")
+    if me["looks_incomplete"]:
+        fails.append("the marker fired on an engine it was not measured on")
+
+    # 3c. Every file from the host's error page: the game never opened.
+    outx = pathlib.Path(tempfile.mkdtemp())
+    code, _ = run_capture(cap, [error_page()], out=outx)
+    mx = read(outx)
+    if code != 5:
+        fails.append(f"a game whose server refused should exit 5, got {code}")
+    if not mx["never_opened"]:
+        fails.append("a game whose server refused was not recorded as never opened")
+
+    # 3d. A complete game that merely includes one of those files is still fine.
+    outb = pathlib.Path(tempfile.mkdtemp())
+    code, _ = run_capture(cap, [svgs(32) + error_page(1)], out=outb)
+    mb = read(outb)
+    if code != 0:
+        fails.append(f"one error-page file in a full game should still exit 0, got {code}")
+    if mb["never_opened"]:
+        fails.append("a full game was wrongly called never opened")
 
     # 3. Short and identical every try: not settled either way, exit 4.
     #    A game frozen on its loading screen looks exactly like a small one here,
