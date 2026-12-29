@@ -119,6 +119,29 @@ def urls_from_netlog(path: pathlib.Path):
     return out
 
 
+def wait_until_quiet(netlog: pathlib.Path, min_wait: float, quiet_for: float,
+                     max_wait: float) -> tuple:
+    """Let the game load until it stops fetching.
+
+    The net log grows while requests are being made, so when its size stops
+    changing the game has gone quiet. A fixed wait is a poor substitute: too
+    short and a slow game is captured half-loaded, too long and every quick
+    game wastes the difference.
+    """
+    start = last_change = time.monotonic()
+    last_size = -1
+    while True:
+        time.sleep(2)
+        now = time.monotonic()
+        size = netlog.stat().st_size if netlog.is_file() else 0
+        if size != last_size:
+            last_size, last_change = size, now
+        if now - start >= max_wait:
+            return now - start, "gave up waiting"
+        if now - start >= min_wait and now - last_change >= quiet_for:
+            return now - start, "the game went quiet"
+
+
 def capture_once(a, browser: str, allowed) -> tuple:
     """Load the game once and return (resources, withheld, outside, urls_seen)."""
     work = pathlib.Path(tempfile.mkdtemp(prefix="gamecap-"))
@@ -137,7 +160,7 @@ def capture_once(a, browser: str, allowed) -> tuple:
              a.inspector.rstrip("/") + "/"],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
-            time.sleep(a.wait)
+            waited, why = wait_until_quiet(netlog, a.min_wait, a.quiet_for, a.max_wait)
         finally:
             proc.terminate()
             try:
@@ -147,7 +170,7 @@ def capture_once(a, browser: str, allowed) -> tuple:
             time.sleep(2)  # let the browser flush the log
 
         if not netlog.is_file():
-            return None, 0, {}, 0
+            return None, 0, {}, 0, waited, "no net log"
 
         all_urls = urls_from_netlog(netlog)
         resources, withheld, outside = [], 0, {}
@@ -171,7 +194,7 @@ def capture_once(a, browser: str, allowed) -> tuple:
                 # listed so the record is complete, and never fetched: asking for
                 # it a second time would act on the player's account.
                 resources.append({"url": u.split("?", 1)[0], "type": "endpoint", "download": False})
-        return resources, withheld, outside, len(all_urls)
+        return resources, withheld, outside, len(all_urls), waited, why
     finally:
         if not a.keep_netlog:
             shutil.rmtree(work, ignore_errors=True)  # the raw log holds the launch token
@@ -185,7 +208,12 @@ def main() -> int:
     p.add_argument("--inspector", default="http://localhost:8765")
     p.add_argument("--out", default="manifests")
     p.add_argument("--browser", default=None)
-    p.add_argument("--wait", type=float, default=45.0, help="seconds to let the game load")
+    p.add_argument("--min-wait", type=float, default=25.0,
+                   help="always let the game load for at least this long")
+    p.add_argument("--quiet-for", type=float, default=20.0,
+                   help="treat the game as loaded once it has fetched nothing for this long")
+    p.add_argument("--max-wait", type=float, default=240.0,
+                   help="never wait longer than this for one game")
     p.add_argument("--keep-netlog", action="store_true")
     p.add_argument("--also-host", action="append", default=[],
                    help="another host this provider serves files from")
@@ -203,9 +231,9 @@ def main() -> int:
               "start. Edge is preferred; pass --browser with the Edge path.")
 
     allowed = PROVIDER_HOSTS.get(a.provider, ()) + tuple(a.also_host)
-    resources = withheld = outside = seen = None
+    resources = withheld = outside = seen = waited = why = None
     for attempt in range(max(1, a.tries)):
-        resources, withheld, outside, seen = capture_once(a, browser, allowed)
+        resources, withheld, outside, seen, waited, why = capture_once(a, browser, allowed)
         if resources is None:
             print("The browser wrote no net log; nothing captured.")
             return 1
@@ -222,7 +250,8 @@ def main() -> int:
     mf.write_text(json.dumps({
         "provider": a.provider, "id": a.id, "name": a.name,
         "captured": time.strftime("%Y-%m-%dT%H:%M:%S"),
-        "seconds_watched": a.wait,
+        "seconds_watched": round(waited or 0, 1),
+        "stopped_because": why,
         "urls_seen": seen,
         "urls_withheld_as_credentials": withheld,
         "hosts_not_this_provider": outside,
@@ -230,8 +259,8 @@ def main() -> int:
     }, indent=1), encoding="utf-8")
 
     files = sum(1 for r in resources if r.get("download"))
-    print(f"{a.provider}/{a.id}: {files} files listed "
-          f"({withheld} withheld as credential-bearing"
+    print(f"{a.provider}/{a.id}: {files} files in {round(waited or 0)}s ({why}) "
+          f"- {withheld} withheld as credential-bearing"
           + (f", {sum(outside.values())} from other hosts: {', '.join(sorted(outside))}"
              if outside else "") + f") -> {mf}")
     if not files:
