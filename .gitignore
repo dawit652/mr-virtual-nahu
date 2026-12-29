@@ -20,3 +20,6 @@ login.bin
 # Python bytecode.
 __pycache__/
 *.pyc
+
+# Files the providers refuse, remembered so they are not requested again.
+/assets/_refused.txt

@@ -81,6 +81,12 @@ def main() -> int:
     out = pathlib.Path(a.out)
     store = out / "_by-url"
     store.mkdir(parents=True, exist_ok=True)
+    refused_file = out / "_refused.txt"
+    refused = set()
+    if refused_file.is_file():
+        refused = {ln.strip() for ln in refused_file.read_text(encoding="utf-8").splitlines()
+                   if ln.strip()}
+
     budget = int(a.max_gb * 1024 ** 3)
     floor = int(a.min_free_gb * 1024 ** 3)
     spent = stopped = 0
@@ -106,6 +112,9 @@ def main() -> int:
                 continue
             if is_secret(url):
                 skipped.append((url.split("?", 1)[0], "carries an account credential"))
+                continue
+            if url in refused:
+                skipped.append((url, "the server refused this file before; not asked again"))
                 continue
             dest = store / store_name(url)
             if dest.exists():
@@ -141,6 +150,11 @@ def main() -> int:
                         TimeoutError, http.client.HTTPException) as e:
                     last = e
                     if isinstance(e, urllib.error.HTTPError) and e.code in FINAL:
+                        with lock:
+                            if url not in refused:
+                                refused.add(url)
+                                with refused_file.open("a", encoding="utf-8") as fh:
+                                    fh.write(url + "\n")
                         break
                     time.sleep(1.5 * (attempt + 1))
             plural = "try" if tries == 1 else "tries"
