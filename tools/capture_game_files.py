@@ -64,7 +64,16 @@ ALWAYS_OK = ("fonts.googleapis.com", "fonts.gstatic.com")
 # An earlier guess of 10 would have failed Plinko, which has 4. A limit this low
 # only catches a load that stopped very early, which is the honest reach of a
 # count when a provider's games genuinely vary this much.
-LOOKS_LOADED = {"mancala": ("svg", 20), "2j": ("doj", 40), "inout": ("png", 2)}
+# "only_when" ties a count to the engine it was measured on, as with LATE_MARKERS.
+# InOut has an older engine on games.golden-eggs.games whose games carry no .png
+# at all (Cryptos, Crash, Diver), so the .png limit says nothing about them. A
+# game on an engine with no measured signature is reported as unconfirmed rather
+# than passed or accused, because its file list cannot settle the question.
+LOOKS_LOADED = {
+    "mancala": {"kind": "svg", "least": 20},
+    "2j": {"kind": "doj", "least": 40},
+    "inout": {"kind": "png", "least": 2, "only_when": "//golden-eggs.games/"},
+}
 
 # Requests a game makes only after it is well under way. Seeing one is evidence
 # that the game got past loading; NOT seeing one proves nothing, because
@@ -176,13 +185,24 @@ def never_opened(resources) -> bool:
     return bool(got) and all(ERROR_PAGE in r["url"] for r in got)
 
 
+def signature_for(provider: str, resources):
+    """The count test for this game, or None when its engine has no measured one."""
+    want = LOOKS_LOADED.get(provider)
+    if not want:
+        return None
+    when = want.get("only_when")
+    if when and not any(when in r["url"] for r in resources if r.get("download")):
+        return None
+    return want
+
+
 def short_reason(provider: str, resources):
-    """(why this looks part-loaded, is that certain) - ("", False) if it looks whole.
+    """(why this looks part-loaded, is that certain, could it be judged at all).
 
     A missing late-stage file is certain enough to act on: a game cannot be
     playable without its rules panel or its buttons, however small it is. A low
-    file count is only a hint, because some games really are smaller, and the
-    marker applies only to the engine it was measured on.
+    file count is only a hint, because some games really are smaller. Neither
+    test is used on an engine it was not measured on.
     """
     marker = LATE_MARKERS.get(provider)
     if marker:
@@ -195,17 +215,17 @@ def short_reason(provider: str, resources):
             if missing:
                 return (f"it never fetched {', '.join(missing)}, which a fully loaded "
                         f"{provider} game on this engine asks for near the end of its "
-                        f"load, so it stopped part way"), True
+                        f"load, so it stopped part way"), True, True
 
-    want = LOOKS_LOADED.get(provider)
+    want = signature_for(provider, resources)
     if not want:
-        return "", False
-    kind, least = want
-    have = sum(1 for r in resources if r.get("download") and r.get("type") == kind)
-    if have >= least:
-        return "", False
-    return (f"only {have} .{kind} files, and a fully loaded {provider} game has about "
-            f"{least} or more"), False
+        return "", False, False
+    have = sum(1 for r in resources
+               if r.get("download") and r.get("type") == want["kind"])
+    if have >= want["least"]:
+        return "", False, True
+    return (f"only {have} .{want['kind']} files, and a fully loaded {provider} game "
+            f"has about {want['least']} or more"), False, True
 
 
 def wait_until_quiet(netlog: pathlib.Path, min_wait: float, quiet_for: float,
@@ -347,11 +367,16 @@ def main() -> int:
 
     got_far = sorted({sign for sign in SIGNS_OF_PROGRESS.get(a.provider, ())
                       if any(sign in r["url"] for r in resources)})
-    reason, certain = short_reason(a.provider, resources)
+    reason, certain, judged = short_reason(a.provider, resources)
     short_of, unconfirmed, no_game = None, None, None
     if never_opened(resources):
         no_game = ("the game never opened: every file came from the host's own error "
                    "page, so its server refused rather than served the game")
+    elif not judged:
+        hosts = sorted({r["url"].split("/")[2] for r in resources if r.get("download")})
+        unconfirmed = ("there is no measured signature for this engine "
+                       f"({', '.join(hosts[:3])}), so the file list cannot say whether "
+                       "the load finished; compare it with a game known to be complete")
     elif reason and certain:
         # Evidence, not a guess: equal tries change nothing.
         short_of = reason

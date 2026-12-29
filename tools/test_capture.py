@@ -190,6 +190,20 @@ def main() -> int:
     if read(outr)["got_far"] != ["/api/tournaments/"]:
         fails.append("the sign that a game got under way was not recorded")
 
+    # 3h. InOut's older engine carries no .png at all, so the limit measured on
+    #     the newer one must not be used on it. Cryptos looked like this.
+    outo = pathlib.Path(tempfile.mkdtemp())
+    code, _ = run_capture(cap, [[{"url": "https://games.golden-eggs.games/bundle.js",
+                                  "type": "js", "download": True}]],
+                          provider="inout", out=outo, tries=1)
+    mo = read(outo)
+    if code == 3:
+        fails.append("a game on an unmeasured engine was called part-loaded")
+    if mo["looks_incomplete"]:
+        fails.append("the .png limit fired on an engine without .png files")
+    if not mo["unconfirmed"] or "signature" not in mo["unconfirmed"]:
+        fails.append("an unmeasured engine should be reported as unconfirmed, saying so")
+
     # 3. Short and identical every try: not settled either way, exit 4.
     #    A game frozen on its loading screen looks exactly like a small one here,
     #    so it must not be passed as whole.
