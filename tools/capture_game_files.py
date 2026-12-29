@@ -122,6 +122,19 @@ def urls_from_netlog(path: pathlib.Path):
     return out
 
 
+def short_reason(provider: str, resources) -> str:
+    """Why this capture looks part-loaded, or "" if it looks like a whole game."""
+    want = LOOKS_LOADED.get(provider)
+    if not want:
+        return ""
+    kind, least = want
+    have = sum(1 for r in resources if r.get("download") and r.get("type") == kind)
+    if have >= least:
+        return ""
+    return (f"only {have} .{kind} files, and a fully loaded {provider} game has about "
+            f"{least} or more")
+
+
 def wait_until_quiet(netlog: pathlib.Path, min_wait: float, quiet_for: float,
                      max_wait: float) -> tuple:
     """Let the game load until it stops asking for anything new.
@@ -237,27 +250,32 @@ def main() -> int:
               "start. Edge is preferred; pass --browser with the Edge path.")
 
     allowed = PROVIDER_HOSTS.get(a.provider, ()) + tuple(a.also_host)
-    resources = withheld = outside = seen = waited = why = None
+    best, counts = None, []
     for attempt in range(max(1, a.tries)):
-        resources, withheld, outside, seen, waited, why = capture_once(a, browser, allowed)
-        if resources is None:
+        got = capture_once(a, browser, allowed)
+        if got[0] is None:
             print("The browser wrote no net log; nothing captured.")
             return 1
-        if any(r.get("download") for r in resources):
+        found = sum(1 for r in got[0] if r.get("download"))
+        counts.append(found)
+        if best is None or found > sum(1 for r in best[0] if r.get("download")):
+            best = got
+        if found and not short_reason(a.provider, got[0]):
             break
         if attempt + 1 < max(1, a.tries):
-            print(f"  nothing listed on try {attempt + 1}; the game may be busy. Trying again.")
+            print(f"  try {attempt + 1} listed {found} files, which looks short. Trying again.")
             time.sleep(8)
+    resources, withheld, outside, seen, waited, why = best
 
-    kinds = {}
-    for r in resources:
-        if r.get("download"):
-            kinds[r["type"]] = kinds.get(r["type"], 0) + 1
-    short_of = None
-    want = LOOKS_LOADED.get(a.provider)
-    if want and kinds.get(want[0], 0) < want[1]:
-        short_of = (f"only {kinds.get(want[0], 0)} .{want[0]} files, and a fully loaded "
-                    f"{a.provider} game has about {want[1]} or more; probably caught part-loaded")
+    reason = short_reason(a.provider, resources)
+    short_of, smaller = None, None
+    if reason:
+        tops = sorted(counts, reverse=True)
+        if len(tops) >= 2 and tops[0] == tops[1] and tops[0] > 0:
+            # Two tries agreed on the same count, so this is how big the game is.
+            smaller = reason + ", but two tries agreed on the same files, so this looks whole"
+        else:
+            short_of = reason + "; probably caught part-loaded"
 
     outdir = pathlib.Path(a.out)
     outdir.mkdir(parents=True, exist_ok=True)
@@ -272,6 +290,8 @@ def main() -> int:
         "urls_withheld_as_credentials": withheld,
         "hosts_not_this_provider": outside,
         "looks_incomplete": short_of,
+        "smaller_than_typical": smaller,
+        "files_per_try": counts,
         "resources": resources,
     }, indent=1), encoding="utf-8")
 
@@ -282,6 +302,8 @@ def main() -> int:
              if outside else "") + f" -> {mf}")
     if short_of:
         print("  " + short_of)
+    if smaller:
+        print("  " + smaller)
     if not files:
         print("  still nothing after retrying. Run this game again later.")
         return 2

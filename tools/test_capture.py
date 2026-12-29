@@ -21,51 +21,85 @@ def load(name):
     return mod
 
 
-def run_capture(cap, resources, provider="mancala", out=None):
-    """Call main() all the way through, with the browser replaced."""
+def run_capture(cap, per_try, provider="mancala", out=None, tries=2):
+    """Call main() all the way through, with the browser replaced.
+
+    per_try is the resource list each successive try returns, so a game that
+    loads more on a second attempt can be told from one that is simply small.
+    """
     cap.find_browser = lambda explicit=None: r"C:\fake\msedge.exe"
-    cap.capture_once = lambda a, browser, allowed: (resources, 1, {}, len(resources), 42.0,
-                                                    "the game went quiet")
+    seq = list(per_try)
+    calls = {"n": 0}
+
+    def fake(a, browser, allowed):
+        got = seq[min(calls["n"], len(seq) - 1)]
+        calls["n"] += 1
+        return got, 1, {}, len(got), 42.0, "the game went quiet"
+
+    cap.capture_once = fake
     sys.argv = ["capture", "--provider", provider, "--id", "g1", "--name", "Game One",
-                "--out", str(out)]
-    return cap.main()
+                "--out", str(out), "--tries", str(tries)]
+    return cap.main(), calls["n"]
+
+
+def svgs(n):
+    return [{"url": f"https://perfecttlos.com/a{i}.svg", "type": "svg", "download": True}
+            for i in range(n)]
+
+
+def read(out):
+    return json.loads((out / "mancala__g1.json").read_text())
 
 
 def main() -> int:
     cap = load("capture_game_files")
     fails = []
 
-    svg = [{"url": f"https://perfecttlos.com/a{i}.svg", "type": "svg", "download": True}
-           for i in range(32)]
-    short = svg[:3]
-
-    # 1. A full game: manifest written, exit 0.
+    # 1. A full game: manifest written, one try, exit 0.
     out = pathlib.Path(tempfile.mkdtemp())
-    code = run_capture(cap, svg, out=out)
-    mf = out / "mancala__g1.json"
+    code, tries = run_capture(cap, [svgs(32)], out=out)
+    m = read(out)
     if code != 0:
         fails.append(f"a full game should exit 0, got {code}")
-    if not mf.is_file():
-        fails.append("a full game wrote no manifest")
-    else:
-        m = json.loads(mf.read_text())
-        if m["looks_incomplete"] is not None:
-            fails.append("a full game was marked incomplete")
-        if len(m["resources"]) != 32:
-            fails.append(f"expected 32 resources, got {len(m['resources'])}")
-        if m["stopped_because"] != "the game went quiet":
-            fails.append("stopped_because was not recorded")
+    if tries != 1:
+        fails.append(f"a full game should need 1 try, took {tries}")
+    if m["looks_incomplete"] or m["smaller_than_typical"]:
+        fails.append("a full game was flagged")
+    if m["stopped_because"] != "the game went quiet":
+        fails.append("stopped_because was not recorded")
 
-    # 2. A part-loaded game: still written, flagged, exit 3.
+    # 2. Short first, fuller second: the fuller try is kept, exit 0.
     out2 = pathlib.Path(tempfile.mkdtemp())
-    code = run_capture(cap, short, out=out2)
-    mf2 = out2 / "mancala__g1.json"
+    code, tries = run_capture(cap, [svgs(5), svgs(30)], out=out2)
+    m2 = read(out2)
+    if code != 0:
+        fails.append(f"a game that loaded on the second try should exit 0, got {code}")
+    if tries != 2:
+        fails.append(f"it should have tried twice, took {tries}")
+    if len(m2["resources"]) != 30:
+        fails.append(f"the fuller try should be kept, got {len(m2['resources'])} files")
+
+    # 3. Short but identical both times: a small game, not a failure, exit 0.
+    out3 = pathlib.Path(tempfile.mkdtemp())
+    code, _ = run_capture(cap, [svgs(4)], out=out3)
+    m3 = read(out3)
+    if code != 0:
+        fails.append(f"a consistently small game should exit 0, got {code}")
+    if m3["looks_incomplete"]:
+        fails.append("a consistently small game was called part-loaded")
+    if not m3["smaller_than_typical"]:
+        fails.append("a consistently small game was not noted as smaller than typical")
+
+    # 4. Short and different each time: genuinely part-loaded, exit 3.
+    out4 = pathlib.Path(tempfile.mkdtemp())
+    code, _ = run_capture(cap, [svgs(3), svgs(7)], out=out4)
+    m4 = read(out4)
     if code != 3:
-        fails.append(f"a short game should exit 3, got {code}")
-    if not mf2.is_file():
-        fails.append("a short game wrote no manifest")
-    elif not json.loads(mf2.read_text())["looks_incomplete"]:
-        fails.append("a short game was not flagged")
+        fails.append(f"a part-loaded game should exit 3, got {code}")
+    if not m4["looks_incomplete"]:
+        fails.append("a part-loaded game was not flagged")
+    if m4["files_per_try"] != [3, 7]:
+        fails.append(f"files_per_try should record both tries, got {m4['files_per_try']}")
 
     # 3. The browser must be started with HTTP/3 off.
     src = (HERE / "capture_game_files.py").read_text(encoding="utf-8")
