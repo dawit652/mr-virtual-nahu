@@ -48,7 +48,10 @@ ASSET = re.compile(r"(?i)\.(js|mjs|json|css|png|jpe?g|webp|gif|svg|avif|ico|bmp|
 # recorded as excluded rather than silently dropped, so a missing CDN shows up.
 PROVIDER_HOSTS = {
     "inout": ("golden-eggs.games", "inout.games"),
-    "mancala": ("perfecttlos.com", "mankagcpics.com", "mancalagaming.com"),
+    # Mancala carries other studios' games too: Beer Halla and Hyper Xplorer
+    # are served from originals.technology, not Mancala's own hosts.
+    "mancala": ("perfecttlos.com", "mankagcpics.com", "mancalagaming.com",
+                "originals.technology"),
     "2j": ("wlfun777.link", "2j.com", "localus111.link"),
     "livevegas": ("livevegas.live",),
 }
