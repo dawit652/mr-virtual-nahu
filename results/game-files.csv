@@ -2,6 +2,16 @@ provider,id,name,files_listed,files_saved,bytes,failed_files,failure_reasons,fil
 2j,1035,FAFAFA,185,185,25252323,0,,json:90 other:70 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
 2j,2024,SABONG,171,171,29561422,0,,json:90 other:55 js:14 zip:5 ttf:3 css:1 png:1 gif:1 ico:1
 inout,jokers-clash-v2,Joker Clash,161,161,33225999,0,,mp3:59 json:41 png:36 atlas:12 js:6 css:2 woff2:2 stylesheet:1 svg:1 ico:1
+inout,chicken-road-vegas,Chicken Road Vegas,49,49,8506687,0,,png:15 webm:9 js:6 json:6 atlas:4 woff2:3 css:2 svg:2 mp3:1 ico:1
+inout,aviafly,Aviafly,42,42,5489207,0,,js:9 json:9 png:9 webm:5 woff2:3 css:2 svg:2 jpg:2 ico:1
+inout,rump-and-halloween,Rump and Halloween,232,232,38912369,0,,mp3:110 json:48 png:38 atlas:14 webp:8 js:6 woff2:4 css:2 svg:1 ico:1
+inout,chicken-road-zombies,Chicken Zombies,73,73,14736552,0,,png:31 webm:10 json:8 js:7 atlas:6 css:3 mp3:3 svg:2 woff2:2 ico:1
+inout,fish-road-v1,Fish Road,232,232,20849099,0,,png:76 json:55 atlas:53 mp3:35 js:7 css:2 woff2:2 svg:1 ico:1
+inout,twist-new-year,Twist New Year,63,63,6699733,0,,png:29 webm:12 json:6 js:5 atlas:4 svg:2 woff2:2 css:1 webp:1 ico:1
+inout,drop-the-billionaire,Drop The Billionaire,96,96,10917077,0,,mp3:34 png:19 json:12 atlas:10 webp:10 js:6 woff2:2 css:1 svg:1 ico:1
+inout,platform-mines,Mines,25,25,5783731,0,,js:9 webm:3 woff2:3 css:2 json:2 svg:2 png:2 mp3:1 ico:1
+inout,roulette,Roulette,28,28,8696158,0,,js:9 mp3:5 png:5 css:2 json:2 svg:2 woff2:2 ico:1
+inout,sugar-daddy,Sugar Daddy,41,41,11043899,0,,png:9 json:8 atlas:6 js:4 ttf:4 css:3 svg:3 woff2:2 ico:1 mp3:1
 inout,plinko,Plinko 1000,31,31,7751060,0,,js:10 mp3:4 png:4 css:3 svg:3 stylesheet:2 json:2 woff2:2 ico:1
 livevegas,11,Speed BlackJack C,98,98,5832065,0,,svg:50 webp:11 mp3:9 png:9 js:5 avif:4 otf:4 css:3 jpg:2 json:1
 livevegas,vip:5,Russian Poker,27,27,13366092,0,,js:12 svg:4 otf:4 css:3 png:2 webp:1 mp3:1
