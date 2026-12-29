@@ -268,12 +268,17 @@ def main() -> int:
     resources, withheld, outside, seen, waited, why = best
 
     reason = short_reason(a.provider, resources)
-    short_of, smaller = None, None
+    short_of, unconfirmed = None, None
     if reason:
         tops = sorted(counts, reverse=True)
         if len(tops) >= 2 and tops[0] == tops[1] and tops[0] > 0:
-            # Two tries agreed on the same count, so this is how big the game is.
-            smaller = reason + ", but two tries agreed on the same files, so this looks whole"
+            # Tries that agree do NOT prove the game is small. A game frozen on
+            # its loading screen returns the same count every time too: Asgard
+            # Legends listed 83 three times while stuck at 5%, then 124 with
+            # HTTP/3 off. So this is recorded as not settled either way.
+            unconfirmed = (reason + f", and {len(tops)} tries all listed {tops[0]} files. "
+                           "That is either a small game or one frozen on its loading "
+                           "screen, which looks the same from here: check the screen")
         else:
             short_of = reason + "; probably caught part-loaded"
 
@@ -290,7 +295,7 @@ def main() -> int:
         "urls_withheld_as_credentials": withheld,
         "hosts_not_this_provider": outside,
         "looks_incomplete": short_of,
-        "smaller_than_typical": smaller,
+        "unconfirmed": unconfirmed,
         "files_per_try": counts,
         "resources": resources,
     }, indent=1), encoding="utf-8")
@@ -302,12 +307,12 @@ def main() -> int:
              if outside else "") + f" -> {mf}")
     if short_of:
         print("  " + short_of)
-    if smaller:
-        print("  " + smaller)
+    if unconfirmed:
+        print("  " + unconfirmed)
     if not files:
         print("  still nothing after retrying. Run this game again later.")
         return 2
-    return 3 if short_of else 0
+    return 3 if short_of else (4 if unconfirmed else 0)
 
 
 if __name__ == "__main__":

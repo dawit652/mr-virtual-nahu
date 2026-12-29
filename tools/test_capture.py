@@ -63,7 +63,7 @@ def main() -> int:
         fails.append(f"a full game should exit 0, got {code}")
     if tries != 1:
         fails.append(f"a full game should need 1 try, took {tries}")
-    if m["looks_incomplete"] or m["smaller_than_typical"]:
+    if m["looks_incomplete"] or m["unconfirmed"]:
         fails.append("a full game was flagged")
     if m["stopped_because"] != "the game went quiet":
         fails.append("stopped_because was not recorded")
@@ -79,16 +79,20 @@ def main() -> int:
     if len(m2["resources"]) != 30:
         fails.append(f"the fuller try should be kept, got {len(m2['resources'])} files")
 
-    # 3. Short but identical both times: a small game, not a failure, exit 0.
+    # 3. Short and identical every try: not settled either way, exit 4.
+    #    A game frozen on its loading screen looks exactly like a small one here,
+    #    so it must not be passed as whole.
     out3 = pathlib.Path(tempfile.mkdtemp())
     code, _ = run_capture(cap, [svgs(4)], out=out3)
     m3 = read(out3)
-    if code != 0:
-        fails.append(f"a consistently small game should exit 0, got {code}")
+    if code != 4:
+        fails.append(f"a short game with equal tries should exit 4, got {code}")
     if m3["looks_incomplete"]:
-        fails.append("a consistently small game was called part-loaded")
-    if not m3["smaller_than_typical"]:
-        fails.append("a consistently small game was not noted as smaller than typical")
+        fails.append("a short game with equal tries should not be called part-loaded")
+    if not m3["unconfirmed"]:
+        fails.append("a short game with equal tries was not recorded as unconfirmed")
+    if m3["unconfirmed"] and "frozen" not in m3["unconfirmed"]:
+        fails.append("the unconfirmed note should say a frozen game looks the same")
 
     # 4. Short and different each time: genuinely part-loaded, exit 3.
     out4 = pathlib.Path(tempfile.mkdtemp())
