@@ -22,6 +22,16 @@ inout,cryptos,Cryptos,15,14,1646338,1,refused by server x1,js:6 css:3 woff2:3 sv
 inout,diver,Diver,24,24,5503616,0,,js:7 css:5 svg:4 png:2 ttf:2 json:1 woff2:1 webm:1 ico:1
 inout,chicken-royal,Chicken Royal,82,82,19914640,0,,png:32 webm:29 js:6 json:4 woff2:3 atlas:3 css:2 svg:2 ico:1
 inout,lucky-drop,Lucky Drop,144,144,3764450,0,,js:95 m4a:20 css:18 json:3 woff2:3 png:2 ico:1 svg:1 webp:1
+inout,bounce-ball,Bounce Ball,35,35,4854563,0,,png:10 webm:9 js:6 woff2:3 json:2 svg:2 css:1 mp3:1 ico:1
+inout,forest-fortune-v2,Forest Arrow,63,63,10840948,0,,png:30 webm:11 js:7 json:6 atlas:4 css:2 svg:1 woff2:1 ico:1
+inout,forest-fortune-v1,Forest Arrow,66,66,11322265,0,,png:30 webm:11 js:8 json:6 atlas:4 css:2 svg:2 woff2:2 ico:1
+inout,frog-jump,Frog Jump,42,42,6448828,0,,ogg:8 webp:8 png:7 js:6 json:4 woff2:3 svg:2 atlas:2 css:1 ico:1
+inout,knife-rush,Knife Rush,199,199,8600108,0,,js:97 png:56 css:22 m4a:13 json:3 woff2:2 webp:2 ttf:2 ico:1 svg:1
+inout,pharaoh-pots,Pharaoh Pots,228,228,31165574,0,,webm:72 png:68 json:38 jpg:14 webp:10 woff2:7 js:6 atlas:5 svg:3 css:2 woff:1 ttf:1 ico:1
+inout,stairs,Stairs,28,28,4848738,0,,js:9 webm:5 json:3 svg:3 png:3 css:2 woff2:2 ico:1
+inout,wheel,Wheel,25,25,5941270,0,,js:8 webm:5 woff2:3 css:2 json:2 svg:2 png:2 ico:1
+inout,hamster-run,Hamster Run,63,63,11171774,0,,png:23 json:13 atlas:11 js:7 mp3:5 css:1 svg:1 woff2:1 ico:1
+inout,bubbles,Bubbles,35,35,8683779,0,,js:9 png:9 mp3:5 json:3 svg:3 css:2 woff2:2 webm:1 ico:1
 inout,plinko,Plinko 1000,31,31,7751060,0,,js:10 mp3:4 png:4 css:3 svg:3 stylesheet:2 json:2 woff2:2 ico:1
 livevegas,11,Speed BlackJack C,98,98,5832065,0,,svg:50 webp:11 mp3:9 png:9 js:5 avif:4 otf:4 css:3 jpg:2 json:1
 livevegas,vip:5,Russian Poker,27,27,13366092,0,,js:12 svg:4 otf:4 css:3 png:2 webp:1 mp3:1
