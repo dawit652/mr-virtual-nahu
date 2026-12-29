@@ -156,11 +156,16 @@ def main() -> int:
             w = csv.writer(fh)
             w.writerow(["url", "type", "bytes", "stored_as", "result"])
             w.writerows(rows)
+        nots = gdir / "not-saved.csv"
         if skipped:
-            with (gdir / "not-saved.csv").open("w", newline="", encoding="utf-8") as fh:
+            with nots.open("w", newline="", encoding="utf-8") as fh:
                 w = csv.writer(fh)
                 w.writerow(["url", "why"])
                 w.writerows(skipped)
+        else:
+            # A later run got everything, so an older list of failures would be
+            # left behind claiming files are missing that are now saved.
+            nots.unlink(missing_ok=True)
         print(f"{m.get('provider','?')}/{m.get('id','?')}: {len(rows)} files, "
               f"{len(skipped)} not saved, {spent/1024**3:.2f} GB used")
 
