@@ -5,7 +5,7 @@ Runs on the player's own machine with the Python standard library only.
 
 Manifests are JSON, one per game:
     {"provider": "inout", "id": "plinko", "name": "Plinko 1000",
-     "resources": [{"url": "...", "type": "script", "bytes": 12345}, ...]}
+     "resources": [{"url": "...", "type": "js", "download": true}, ...]}
 
 Bytes are stored once per URL under assets/_by-url/<sha1><ext>, and every game
 gets a files.csv mapping its own file list to that store, so the art, audio and
@@ -14,8 +14,9 @@ code shared by many games of one provider are not downloaded or kept twice.
 Nothing here is committed: assets/ is git-ignored, because the files belong to
 the game companies and this repository is public.
 """
-import argparse, csv, hashlib, json, os, pathlib, re, shutil, sys, time
+import argparse, csv, hashlib, json, os, pathlib, re, shutil, sys, threading, time
 import urllib.error, urllib.request
+from concurrent.futures import ThreadPoolExecutor
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) asset-inspector/1.0"
 # Never fetch a URL carrying the account's credential. Kept identical to the
@@ -23,6 +24,7 @@ UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) asset-inspector/1.0"
 # signature is not in here: it sits on real game files.
 SECRET = re.compile(r"(?i)[?&/](token|authtoken|auth_token|jwt|access_token|refresh_token|"
                     r"session_?id|player_?id|password|secret|credential|apikey|api_key)[=/]")
+FINAL = (401, 403, 404, 410)        # a refusal that a retry will not change
 
 
 def is_secret(url: str) -> bool:
@@ -42,12 +44,16 @@ def store_name(url: str) -> str:
 
 
 def fetch(url: str, dest: pathlib.Path, timeout: float) -> int:
+    """Download to a name no other worker or copy of this script can be using."""
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         data = r.read()
-    tmp = dest.with_suffix(dest.suffix + ".part")
-    tmp.write_bytes(data)
-    tmp.replace(dest)
+    tmp = dest.with_name(f"{dest.name}.{os.getpid()}.{threading.get_ident()}.part")
+    try:
+        tmp.write_bytes(data)
+        tmp.replace(dest)           # atomic, so a parallel copy cannot half-write it
+    finally:
+        tmp.unlink(missing_ok=True)
     return len(data)
 
 
@@ -62,6 +68,8 @@ def main() -> int:
     p.add_argument("--pause", type=float, default=0.05, help="seconds between requests")
     p.add_argument("--retries", type=int, default=3,
                    help="tries per file; Mancala's server times out and then answers")
+    p.add_argument("--jobs", type=int, default=8,
+                   help="files to download at once; one at a time is far too slow")
     a = p.parse_args()
 
     src = pathlib.Path(a.manifests)
@@ -76,14 +84,17 @@ def main() -> int:
     budget = int(a.max_gb * 1024 ** 3)
     floor = int(a.min_free_gb * 1024 ** 3)
     spent = stopped = 0
+    lock = threading.Lock()
     print(f"disk: {shutil.disk_usage(out).free / 1024**3:.1f} GB free, "
-          f"stopping at {a.min_free_gb} GB free or {a.max_gb} GB downloaded")
+          f"stopping at {a.min_free_gb} GB free or {a.max_gb} GB downloaded; "
+          f"{a.jobs} downloads at a time")
 
     for mf in files:
         m = json.loads(mf.read_text(encoding="utf-8"))
         gdir = out / safe_name(m.get("provider", "unknown")) / safe_name(m.get("id", mf.stem))
         gdir.mkdir(parents=True, exist_ok=True)
-        rows, skipped = [], []
+        rows, skipped, todo = [], [], []
+
         for res in m.get("resources", []):
             url = res.get("url", "")
             if not url.startswith(("http://", "https://")):
@@ -98,36 +109,45 @@ def main() -> int:
                 continue
             dest = store / store_name(url)
             if dest.exists():
-                rows.append((url, res.get("type", ""), dest.stat().st_size, dest.name, "already saved"))
+                rows.append((url, res.get("type", ""), dest.stat().st_size,
+                             dest.name, "already saved"))
                 continue
-            if spent >= budget:
-                skipped.append((url, f"stopped: the {a.max_gb} GB download budget ran out"))
-                stopped += 1
-                continue
-            if shutil.disk_usage(out).free <= floor:
-                skipped.append((url, f"stopped: keeping {a.min_free_gb} GB of the disk free"))
-                stopped += 1
-                continue
+            todo.append((url, res.get("type", ""), dest))
+
+        def grab(item):
+            """Download one file. Returns a row, a skip, or None if stopped."""
+            nonlocal spent, stopped
+            url, kind, dest = item
+            with lock:
+                if spent >= budget:
+                    stopped += 1
+                    return ("skip", (url, f"stopped: the {a.max_gb} GB download budget ran out"))
+                if shutil.disk_usage(out).free <= floor:
+                    stopped += 1
+                    return ("skip", (url, f"stopped: keeping {a.min_free_gb} GB of the disk free"))
             last, tries = None, 0
             for attempt in range(max(1, a.retries)):
                 tries += 1
                 try:
                     n = fetch(url, dest, a.timeout)
-                    spent += n
-                    rows.append((url, res.get("type", ""), n, dest.name,
-                                 "saved" if attempt == 0 else f"saved on try {attempt + 1}"))
-                    last = None
+                    with lock:
+                        spent += n
                     time.sleep(a.pause)
-                    break
+                    return ("row", (url, kind, n, dest.name,
+                                    "saved" if attempt == 0 else f"saved on try {attempt + 1}"))
                 except (urllib.error.URLError, urllib.error.HTTPError, OSError, TimeoutError) as e:
                     last = e
-                    if isinstance(e, urllib.error.HTTPError) and e.code in (401, 403, 404, 410):
-                        break           # a refusal will not change on a retry
+                    if isinstance(e, urllib.error.HTTPError) and e.code in FINAL:
+                        break
                     time.sleep(1.5 * (attempt + 1))
-            if last is not None:
-                plural = "try" if tries == 1 else "tries"
-                skipped.append((url, f"could not download after {tries} {plural}: "
-                                     f"{type(last).__name__} {last}"))
+            plural = "try" if tries == 1 else "tries"
+            return ("skip", (url, f"could not download after {tries} {plural}: "
+                                  f"{type(last).__name__} {last}"))
+
+        if todo:
+            with ThreadPoolExecutor(max_workers=max(1, a.jobs)) as pool:
+                for kind, payload in pool.map(grab, todo):
+                    (rows if kind == "row" else skipped).append(payload)
 
         with (gdir / "files.csv").open("w", newline="", encoding="utf-8") as fh:
             w = csv.writer(fh)
@@ -143,7 +163,7 @@ def main() -> int:
 
     print(f"\ndone: {spent/1024**3:.2f} GB of new data in {out}")
     if stopped:
-        print(f"{stopped} files left out because the {a.max_gb} GB budget ran out")
+        print(f"{stopped} files left out because a limit was reached")
     return 0
 
 

@@ -51,7 +51,7 @@ PROVIDER_HOSTS = {
     # Mancala carries other studios' games too: Beer Halla and Hyper Xplorer
     # are served from originals.technology, not Mancala's own hosts.
     "mancala": ("perfecttlos.com", "mankagcpics.com", "mancalagaming.com",
-                "originals.technology"),
+                "originals.technology", "cdn.akamaipics2.com"),
     "2j": ("wlfun777.link", "2j.com", "localus111.link"),
     "livevegas": ("livevegas.live",),
 }
