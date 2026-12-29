@@ -56,6 +56,9 @@ PROVIDER_HOSTS = {
     "livevegas": ("livevegas.live",),
 }
 ALWAYS_OK = ("fonts.googleapis.com", "fonts.gstatic.com")
+# What a fully loaded game of each provider looks like, so a short capture is
+# flagged instead of being recorded as though it were the whole game.
+LOOKS_LOADED = {"mancala": ("svg", 20), "2j": ("doj", 40), "inout": ("png", 10)}
 
 
 def host_belongs(host: str, allowed) -> bool:
@@ -121,25 +124,25 @@ def urls_from_netlog(path: pathlib.Path):
 
 def wait_until_quiet(netlog: pathlib.Path, min_wait: float, quiet_for: float,
                      max_wait: float) -> tuple:
-    """Let the game load until it stops fetching.
+    """Let the game load until it stops asking for anything new.
 
-    The net log grows while requests are being made, so when its size stops
-    changing the game has gone quiet. A fixed wait is a poor substitute: too
-    short and a slow game is captured half-loaded, too long and every quick
-    game wastes the difference.
+    Watching the net log's size does not work: a loaded game carries on
+    polling its server, so the log keeps growing and every game runs to the
+    ceiling. What settles is the set of addresses - a loaded game stops
+    fetching files it has not fetched before - so that is what is counted.
     """
-    start = last_change = time.monotonic()
-    last_size = -1
+    start = last_new = time.monotonic()
+    seen = 0
     while True:
-        time.sleep(2)
+        time.sleep(5)
         now = time.monotonic()
-        size = netlog.stat().st_size if netlog.is_file() else 0
-        if size != last_size:
-            last_size, last_change = size, now
+        count = len(urls_from_netlog(netlog)) if netlog.is_file() else 0
+        if count > seen:
+            seen, last_new = count, now
         if now - start >= max_wait:
-            return now - start, "gave up waiting"
-        if now - start >= min_wait and now - last_change >= quiet_for:
-            return now - start, "the game went quiet"
+            return now - start, "gave up waiting", seen
+        if now - start >= min_wait and now - last_new >= quiet_for:
+            return now - start, "the game went quiet", seen
 
 
 def capture_once(a, browser: str, allowed) -> tuple:
@@ -154,13 +157,16 @@ def capture_once(a, browser: str, allowed) -> tuple:
              f"--disable-extensions-except={ext}", f"--load-extension={ext}",
              "--autoplay-policy=no-user-gesture-required", "--window-size=1280,800",
              # Keep the browser's own housekeeping out of the net log.
+             # HTTP/3 hangs against Mancala's file server on this connection:
+             # a game stuck at 83 files on every try reached 124 without it.
+             "--disable-quic",
              "--disable-background-networking", "--disable-component-update",
              "--disable-sync", "--disable-domain-reliability", "--metrics-recording-only",
              "--disable-client-side-phishing-detection", "--no-service-autorun",
              a.inspector.rstrip("/") + "/"],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
-            waited, why = wait_until_quiet(netlog, a.min_wait, a.quiet_for, a.max_wait)
+            waited, why, _ = wait_until_quiet(netlog, a.min_wait, a.quiet_for, a.max_wait)
         finally:
             proc.terminate()
             try:
@@ -210,9 +216,9 @@ def main() -> int:
     p.add_argument("--browser", default=None)
     p.add_argument("--min-wait", type=float, default=25.0,
                    help="always let the game load for at least this long")
-    p.add_argument("--quiet-for", type=float, default=20.0,
+    p.add_argument("--quiet-for", type=float, default=90.0,
                    help="treat the game as loaded once it has fetched nothing for this long")
-    p.add_argument("--max-wait", type=float, default=240.0,
+    p.add_argument("--max-wait", type=float, default=360.0,
                    help="never wait longer than this for one game")
     p.add_argument("--keep-netlog", action="store_true")
     p.add_argument("--also-host", action="append", default=[],
@@ -255,18 +261,31 @@ def main() -> int:
         "urls_seen": seen,
         "urls_withheld_as_credentials": withheld,
         "hosts_not_this_provider": outside,
+        "looks_incomplete": short_of,
         "resources": resources,
     }, indent=1), encoding="utf-8")
+
+    kinds = {}
+    for r in resources:
+        if r.get("download"):
+            kinds[r["type"]] = kinds.get(r["type"], 0) + 1
+    short_of = None
+    want = LOOKS_LOADED.get(a.provider)
+    if want and kinds.get(want[0], 0) < want[1]:
+        short_of = (f"only {kinds.get(want[0], 0)} .{want[0]} files, and a fully loaded "
+                    f"{a.provider} game has about {want[1]} or more; probably caught part-loaded")
 
     files = sum(1 for r in resources if r.get("download"))
     print(f"{a.provider}/{a.id}: {files} files in {round(waited or 0)}s ({why}) "
           f"- {withheld} withheld as credential-bearing"
           + (f", {sum(outside.values())} from other hosts: {', '.join(sorted(outside))}"
              if outside else "") + f") -> {mf}")
+    if short_of:
+        print("  " + short_of)
     if not files:
         print("  still nothing after retrying. Run this game again later.")
         return 2
-    return 0
+    return 3 if short_of else 0
 
 
 if __name__ == "__main__":
