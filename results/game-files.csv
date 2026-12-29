@@ -32,7 +32,17 @@ inout,stairs,Stairs,28,28,4848738,0,,js:9 webm:5 json:3 svg:3 png:3 css:2 woff2:
 inout,wheel,Wheel,25,25,5941270,0,,js:8 webm:5 woff2:3 css:2 json:2 svg:2 png:2 ico:1
 inout,hamster-run,Hamster Run,63,63,11171774,0,,png:23 json:13 atlas:11 js:7 mp3:5 css:1 svg:1 woff2:1 ico:1
 inout,bubbles,Bubbles,35,35,8683779,0,,js:9 png:9 mp3:5 json:3 svg:3 css:2 woff2:2 webm:1 ico:1
+inout,coinflip,Coinflip,37,37,8390489,0,,png:16 js:7 webm:4 css:2 json:2 svg:2 woff2:2 mp3:1 ico:1
+inout,hot-mines,Hot-mines,62,62,13789666,0,,png:38 js:8 json:3 webm:3 svg:3 css:2 woff2:2 jpg:2 ico:1
+inout,jogo-do-bicho,Jogo Do Bicho,31,31,5162397,0,,js:9 json:5 png:5 webm:4 svg:3 css:2 woff2:2 ico:1
+inout,limbo,Limbo,34,34,5866797,0,,png:10 js:8 json:5 webm:4 woff2:3 css:2 svg:1 ico:1
+inout,lucky-mines,Lucky mines,25,25,4636618,0,,js:7 webm:4 css:3 svg:3 png:3 json:2 mp3:1 woff2:1 ico:1
+inout,new-double,New Double,25,25,4241897,0,,js:7 css:5 webm:3 png:3 svg:2 ttf:2 json:1 woff2:1 ico:1
 inout,plinko,Plinko 1000,31,31,7751060,0,,js:10 mp3:4 png:4 css:3 svg:3 stylesheet:2 json:2 woff2:2 ico:1
+inout,plinko-aztec,Plinko AZTEC,90,90,12297882,0,,png:40 json:14 atlas:12 js:8 mp3:6 svg:3 jpg:2 mp4:2 css:1 woff2:1 ico:1
+inout,tower,Tower,19,18,1973771,1,refused by server x1,js:7 svg:5 css:3 woff2:3
+inout,triple,Triple,24,24,4725621,0,,js:9 webm:4 png:4 css:2 json:2 svg:1 woff2:1 ico:1
+inout,robo-dice,Robo dice,26,26,4736061,0,,js:7 css:5 svg:3 png:3 ttf:3 json:1 woff2:1 webm:1 woff:1 ico:1
 livevegas,11,Speed BlackJack C,98,98,5832065,0,,svg:50 webp:11 mp3:9 png:9 js:5 avif:4 otf:4 css:3 jpg:2 json:1
 livevegas,vip:5,Russian Poker,27,27,13366092,0,,js:12 svg:4 otf:4 css:3 png:2 webp:1 mp3:1
 livevegas,vip:12,Texas Ultimate,29,29,13374669,0,,js:14 svg:4 otf:4 css:3 png:2 webp:1 mp3:1
