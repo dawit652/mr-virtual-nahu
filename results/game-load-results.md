@@ -1,21 +1,31 @@
 # Game load results
 
-Snapshot from 28 Dec 2026. The inspector (`serve.py` and `index.html`) opened games one at a
-time on the owner's PC, signed in, with no bets. The only clicks were on intro screens
-("Continue", "PLAY") and the Live Vegas "Stay in the Game" prompt. No bet, spin or deal button
-was pressed, and the balance was never changed.
+How the games on behulusport.com behave when opened, and what of them can be saved.
 
-## What loads fully
+The inspector (`serve.py` and `index.html`) opened games one at a time on the owner's PC,
+signed in, with no bets. The only clicks were on intro screens ("Continue", "PLAY") and the
+Live Vegas "Stay in the Game" prompt. No bet, spin or deal button was pressed, and the balance
+was never changed.
 
-| Provider | Listed | Checked by hand | Result |
-|---|---|---|---|
-| InOut | 90 | Fish Road, Joker Clash, Chicken Road Vegas, Aviafly, Rump and Halloween, Chicken Zombies, Twist New Year, Drop The Billionaire, Mines, Roulette, Sugar Daddy, Fish Boom, Avia Wheel | All reached their game screen. Fish Boom was refused once ("Couldn't launch that game right now") and loaded on the second try. |
-| Mancala | 117 | Buccaneer Royale | Reached the game screen. The first load took about 5 minutes because its images download slowly. |
-| 2J | 154 | Horse Racing, Sabong | Both reached the game. Horse Racing is drawn by the game and shows "Balance should be more than Br50 to play". |
-| Live Vegas | 53 | Blackjack A, Live Roulette | **Do not load fully** (see below). |
-| behulusport.com's own games | 11 | Aviator, Keno, Fast Keno, New Keno, Slots, Dice, Spin, Poker | Load inside the inspector, signed out so they cannot bet. Roulette and the two bingo games only link to the site. |
+Last updated 29 Dec 2026. The file-saving run was still going; the counts in
+"Saving the game files" move until it finishes.
 
-All 260 InOut, Mancala and Live Vegas launch requests returned a game address in one pass.
+## What loads
+
+| Provider | Games | Result |
+|---|---|---|
+| InOut | 92 | Reach their game screen. 13 were watched by hand. Fish Boom was refused once ("Couldn't launch that game right now") and loaded on the second try. |
+| Mancala | 117 | Reach their game screen. The first load can take minutes, because the images download slowly, and its server often times out and then answers. |
+| 2J | 154 | Reach their game. Horse Racing is drawn by the game and shows "Balance should be more than Br50 to play". |
+| Live Vegas | 53 | **Open, but stay on the title screen** (see below). |
+| behulusport.com's own games | 11 | Load inside the inspector, signed out so they cannot bet. Roulette and the two bingo games only link to the site. |
+
+Every one of the 416 provider games was opened at least once, and no launch was refused outright.
+2J Fishing (4000) failed once with a name-lookup error and opened on a later try.
+
+InOut's catalogue grows: it listed 90 games on 27 Dec and 92 from about 16:08 on 28 Dec, adding
+Dragon Pots (`dragon-pots-v3`) and Pharaoh Pots (`pharaoh-pots-v1`). Re-read the provider lists
+rather than trusting an older count.
 
 ## Live Vegas tables stay stuck
 
@@ -26,42 +36,60 @@ All 260 InOut, Mancala and Live Vegas launch requests returned a game address in
   same way.
 - The cause is not known. The balance of Br0 is a guess.
 
-## Video files (.m3u8 and .ts)
+## No game has a video file (.m3u8 or .ts)
 
-None of the games checked uses them.
+Confirmed by recording every file each game fetches, not just by watching:
 
 - Live Vegas sends its live video over a WebSocket into a `blob:` video element (nanoStream
-  H5Live, `nano.js`). Its player also contains HLS code, possibly for iPhones. Not tested.
-- 2J draws its games itself (canvas). No video.
-- InOut and Mancala games are drawn by the game. No video.
+  H5Live, `nano.js`). It is a live broadcast, so there is no clip to download. Its player also
+  contains HLS code, possibly for iPhones. Not tested.
+- 2J, InOut and Mancala draw their games themselves, on a canvas. No video.
 
-## Game list
+The only `.m3u8` and `.ts` files anywhere on the PC come from the owner's own race recorder, not
+from these games.
 
-`results/games.csv` lists all 414 provider games with provider, id, name, category and the load
-status of each. It holds no launch URL or session value, because those carry the account's token.
+## Saving the game files
+
+Each game's files are recorded and downloaded on the owner's PC by `tools/capture_game_files.py`
+and `tools/fetch_game_assets.py`. What that gets, and what it cannot:
+
+- **Saved:** the code, pictures, sounds, fonts and data each game fetches. Every file's bytes
+  are kept once, keyed by its address, so the files a provider's games share are not stored
+  twice. 53 Live Vegas tables came to only 47.7 MB for this reason.
+- **Not saved, by choice:** each game's launch address, which carries the account's session
+  token, and every address that is not a file. A login, API or tracking address is listed in the
+  record but never requested again, because asking for it a second time would act on the account.
+- **Not possible:** the games will not run from these files. Every spin and result comes from
+  the provider's own server, so the files are for looking at and listening to, not for playing
+  offline.
+- 2J's pictures and data arrive as `.doj` files in a scrambled format, and will not open as
+  ordinary images.
+
+Rough sizes, measured: Live Vegas about 3.4 MB a table, InOut 7 to 32 MB a game, Mancala about
+10 MB, 2J 24 to 28 MB. All 416 games would come to roughly 7 GB and one to two days of
+continuous running.
+
+Nothing downloaded is committed here. `assets/` and `manifests/` are git-ignored, because the
+files belong to the game companies and this repository is public.
+
+## The records in this folder
+
+- `results/games.csv` — all 416 provider games with provider, id, name, category and load status.
+- `results/game-files.csv` — per game, how many files it fetched and how many bytes, plus
+  anything that genuinely could not be saved.
+- `results/clips/` — short animated GIFs recorded from the inspector's player while a game runs,
+  made here from screenshots rather than downloaded. One per game is slow to make, so they cover
+  a few games rather than all of them.
+
+Neither CSV holds a launch URL or session value.
 
 ## Notes
 
 - 2J allows one game session per account at a time. Opening two at once shows
   "Login anomaly (Error Code: 500004)".
-- The one-by-one loop took about 1½ to 2 minutes per game.
-
-## Opened one by one with no refusal (2J, 28 of 320 so far)
-
-AVIATOR (2036), FORTUNE RABBIT (1051), NEON GOLD (1089), CRASH II (2026), GOLDEN CENTURY (1039),
-MONEY MANIA (1033), Fortune Tiger (1036), Golden Ox (1037), GOLDEN BUFFALO (1048),
-FORTUNE GEMS (1059), RISING FORTUNES (1023), LABUBU'S LUCKY BOX (1079), RAILROAD RICHES (1056),
-KING KONG (1072), WILD BANDITO (1081), FISHDOM (4001), FORTUNE MOUSE (1054),
-JIN JI MAHJONG (1032), FORTUNE GARUDA 500 (1095), SUPER ACE (1047), KANGAROO HEIST (1088),
-WILD BOUNTY SHOWDOWN (1082), GATES OF OLYMPUS (1044), TRUMP IT (1066), LUCKY NEKO (1083),
-PANDA MAGIC (1085), TRI-BALL LIGHTNING (1084), COIN STRIKE 2 (1092).
-
-The InOut games were opened by the same loop before the PC shut down on 28 Dec; that log was
-lost. This list is updated when the run finishes.
-
-## Clips
-
-`results/clips/` holds short animated GIFs recorded from the inspector's player while a game
-runs: a few frames a second or two apart, taken as screenshots of the page. They are made here,
-not downloaded from the game companies. One clip per game is slow to make, so they cover the
-games worth watching rather than all 414.
+- Opening games one by one took about 1½ to 2 minutes each, and slowed to about 10 minutes when
+  it ran at the same time as the file downloads, which share the connection.
+- The loop kept its progress in the browser page's storage, which did not survive the PC being
+  restarted; that log was lost twice. A future run should write its progress to a file.
+- Mancala carries other studios' games and serves some of them from other hosts
+  (`originals.technology`, `cdn.akamaipics2.com`).
