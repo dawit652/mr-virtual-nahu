@@ -249,6 +249,16 @@ def main() -> int:
             print(f"  nothing listed on try {attempt + 1}; the game may be busy. Trying again.")
             time.sleep(8)
 
+    kinds = {}
+    for r in resources:
+        if r.get("download"):
+            kinds[r["type"]] = kinds.get(r["type"], 0) + 1
+    short_of = None
+    want = LOOKS_LOADED.get(a.provider)
+    if want and kinds.get(want[0], 0) < want[1]:
+        short_of = (f"only {kinds.get(want[0], 0)} .{want[0]} files, and a fully loaded "
+                    f"{a.provider} game has about {want[1]} or more; probably caught part-loaded")
+
     outdir = pathlib.Path(a.out)
     outdir.mkdir(parents=True, exist_ok=True)
     safe = re.sub(r"[^A-Za-z0-9._-]", "_", f"{a.provider}__{a.id}")
@@ -265,21 +275,11 @@ def main() -> int:
         "resources": resources,
     }, indent=1), encoding="utf-8")
 
-    kinds = {}
-    for r in resources:
-        if r.get("download"):
-            kinds[r["type"]] = kinds.get(r["type"], 0) + 1
-    short_of = None
-    want = LOOKS_LOADED.get(a.provider)
-    if want and kinds.get(want[0], 0) < want[1]:
-        short_of = (f"only {kinds.get(want[0], 0)} .{want[0]} files, and a fully loaded "
-                    f"{a.provider} game has about {want[1]} or more; probably caught part-loaded")
-
     files = sum(1 for r in resources if r.get("download"))
     print(f"{a.provider}/{a.id}: {files} files in {round(waited or 0)}s ({why}) "
           f"- {withheld} withheld as credential-bearing"
           + (f", {sum(outside.values())} from other hosts: {', '.join(sorted(outside))}"
-             if outside else "") + f") -> {mf}")
+             if outside else "") + f" -> {mf}")
     if short_of:
         print("  " + short_of)
     if not files:
