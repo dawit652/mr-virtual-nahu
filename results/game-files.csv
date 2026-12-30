@@ -19,6 +19,16 @@ provider,id,name,files_listed,files_saved,bytes,failed_files,failure_reasons,fil
 2j,1032,JIN JI MAHJONG,190,190,34059546,0,,json:92 doj:62 js:12 mp3:11 ttf:6 zip:3 css:1 png:1 gif:1 ico:1
 2j,1095,FORTUNE GARUDA 500,177,177,28016972,0,,json:83 doj:68 js:12 ttf:6 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
 2j,1047,SUPER ACE,151,151,26403720,0,,json:74 doj:52 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
+2j,1088,KANGAROO HEIST,154,154,42839220,0,,json:76 doj:51 js:12 ttf:7 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
+2j,1082,WILD BOUNTY SHOWDOWN,226,226,27635992,0,,json:119 doj:79 js:12 ttf:6 zip:3 mp3:3 css:1 png:1 gif:1 ico:1
+2j,1044,GATES OF OLYMPUS,156,156,19954991,0,,json:74 doj:56 js:12 ttf:6 zip:3 css:1 png:1 gif:1 ico:1 mp3:1
+2j,1066,TRUMP IT,374,374,30717499,0,,json:190 doj:94 mp3:63 js:12 ttf:5 zip:3 bin:2 css:1 png:1 gif:1 ico:1 jpg:1
+2j,1083,LUCKY NEKO,345,345,28572787,0,,json:179 doj:95 mp3:45 js:12 ttf:6 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
+2j,1085,PANDA MAGIC,180,180,29080125,0,,json:88 doj:67 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
+2j,1084,TRI-BALL LIGHTNING,374,374,31137038,0,,json:186 doj:103 mp3:60 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
+2j,1092,COIN STRIKE 2,304,304,41965855,0,,json:155 mp3:71 doj:54 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1
+2j,1067,FATHER KIM,208,208,27008538,0,,json:103 doj:81 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1
+2j,1086,AFRICAN BUFFALO,177,177,27360644,0,,json:87 doj:65 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
 2j,1035,FAFAFA,185,185,25252323,0,,json:90 other:70 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
 2j,2024,SABONG,171,171,29561422,0,,json:90 other:55 js:14 zip:5 ttf:3 css:1 png:1 gif:1 ico:1
 inout,jokers-clash-v2,Joker Clash,161,161,33225999,0,,mp3:59 json:41 png:36 atlas:12 js:6 css:2 woff2:2 stylesheet:1 svg:1 ico:1
