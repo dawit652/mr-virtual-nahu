@@ -59,7 +59,17 @@ provider,id,name,files_listed,files_saved,bytes,failed_files,failure_reasons,fil
 2j,1049,ORB OF GANESHA,179,179,45976586,0,,json:92 doj:62 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
 2j,1046,TREASURE OF AZTEC,148,148,33523910,0,,json:73 doj:52 js:12 ttf:4 zip:3 css:1 png:1 gif:1 ico:1
 2j,1042,JIN LOONG,156,156,42700286,0,,json:76 doj:57 js:12 ttf:4 zip:3 css:1 png:1 gif:1 ico:1
+2j,1040,ORIENTAL RICHES,48,48,8614169,0,,json:20 js:12 png:5 doj:5 ttf:2 css:1 gif:1 ico:1 zip:1
+2j,1038,ENDLESS TREASURE,149,149,34157771,0,,json:74 doj:51 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1
 2j,1035,FAFAFA,185,185,25252323,0,,json:90 other:70 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
+2j,1034,88 FORTUNES,151,151,29277054,0,,json:73 doj:55 js:12 ttf:4 zip:3 css:1 png:1 gif:1 ico:1
+2j,1031,ROMA,154,154,26872004,0,,json:74 doj:57 js:12 ttf:4 zip:3 css:1 png:1 gif:1 ico:1
+2j,1030,DRAGON & TIGER,156,156,36562938,0,,json:76 doj:56 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1
+2j,1029,MEDUSA UNLEASHED,48,48,8635223,0,,json:20 js:12 png:5 doj:5 ttf:2 css:1 gif:1 ico:1 zip:1
+2j,1028,LEPRECHAUN'S COIN,151,151,31293362,0,,json:74 doj:54 js:12 ttf:4 zip:3 css:1 png:1 gif:1 ico:1
+2j,1027,FORTUNE DRAGON,160,160,42955340,0,,json:77 doj:56 js:12 ttf:7 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
+2j,1026,FORTUNE BAMBOO PANDA,155,155,27634898,0,,json:72 doj:52 js:12 ttf:7 mp3:5 zip:3 css:1 png:1 gif:1 ico:1
+2j,1025,MR.FRANKENSTEIN,156,156,23254109,0,,json:76 doj:57 js:12 ttf:4 zip:3 css:1 png:1 gif:1 ico:1
 2j,2024,SABONG,171,171,29561422,0,,json:90 other:55 js:14 zip:5 ttf:3 css:1 png:1 gif:1 ico:1
 inout,jokers-clash-v2,Joker Clash,161,161,33225999,0,,mp3:59 json:41 png:36 atlas:12 js:6 css:2 woff2:2 stylesheet:1 svg:1 ico:1
 inout,chicken-road-vegas,Chicken Road Vegas,49,49,8506687,0,,png:15 webm:9 js:6 json:6 atlas:4 woff2:3 css:2 svg:2 mp3:1 ico:1
