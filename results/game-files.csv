@@ -39,6 +39,16 @@ provider,id,name,files_listed,files_saved,bytes,failed_files,failure_reasons,fil
 2j,1080,TRIPLE FORTUNE,297,297,28340025,0,,json:149 doj:73 mp3:51 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1
 2j,1078,BUBUGAO,391,391,33853326,0,,json:194 doj:96 mp3:76 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
 2j,1076,GOLDEN RICHES,192,192,20692767,0,,json:91 doj:77 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1
+2j,1075,BLOOD OF THE FALLEN,368,368,36286065,0,,json:183 doj:88 mp3:73 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1
+2j,1074,DOOM BULLET,391,391,48486888,0,,json:192 doj:97 mp3:78 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1
+2j,1073,MAGIC DROP,162,162,15907968,0,,json:76 doj:61 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
+2j,1071,POWER OF KRAKEN,175,175,26460007,0,,json:83 doj:67 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
+2j,1070,CASHPOWER MANIA,149,149,17926108,0,,json:68 doj:57 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1
+2j,1069,CHEESE CLASH,329,329,29899431,0,,json:172 doj:77 mp3:54 js:12 ttf:7 zip:3 css:1 png:1 gif:1 ico:1
+2j,1068,FORTUNE GONG,177,177,31269480,0,,json:84 doj:69 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1
+2j,1064,X-PLOSIVE ROCK,150,150,24665652,0,,json:69 doj:56 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
+2j,1065,Y-PLOSIVE ROCK,151,151,23741905,0,,json:69 doj:57 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
+2j,1063,COSMIC BLITZ,471,471,23380200,0,,json:252 doj:111 mp3:83 js:12 ttf:6 zip:3 css:1 png:1 gif:1 ico:1
 2j,1035,FAFAFA,185,185,25252323,0,,json:90 other:70 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
 2j,2024,SABONG,171,171,29561422,0,,json:90 other:55 js:14 zip:5 ttf:3 css:1 png:1 gif:1 ico:1
 inout,jokers-clash-v2,Joker Clash,161,161,33225999,0,,mp3:59 json:41 png:36 atlas:12 js:6 css:2 woff2:2 stylesheet:1 svg:1 ico:1
