@@ -185,6 +185,24 @@ def main() -> int:
     if not cap.engine_matches(cap.LATE_MARKERS["mancala"]["only_when"], core):
         fails.append("the Mancala marker should apply to a /prod/core/ game")
 
+    # 3i. 2J: a game with only the shared hosts' .doj files stopped early, a
+    #     full one passes, and the /web-games/ engine is not judged.
+    def doj(n, host, path="/g/"):
+        return [{"url": f"https://{host}{path}{i}.doj", "type": "doj", "download": True}
+                for i in range(n)]
+    page = [{"url": "https://game.wlfun777.link/g/index.js", "type": "js", "download": True}]
+    early = page + doj(5, "game1.wlfun777.link")
+    for label, files, want_code in (
+            ("an early stop", early, 3),
+            ("a complete game", page + doj(46, "game.wlfun777.link"), 0),
+            ("the web-games engine",
+             [{"url": "https://game.wlfun777.link/web-games/aviator/a.js",
+               "type": "js", "download": True}], 4)):
+        d = pathlib.Path(tempfile.mkdtemp())
+        code, _ = run_capture(cap, [files], provider="2j", out=d, tries=1)
+        if code != want_code:
+            fails.append(f"2J {label} should exit {want_code}, got {code}")
+
     # 3f. InOut's limit comes from its smallest complete game, 2 .png files.
     def pngs(n, extra=(), host="wheel.golden-eggs.games"):
         # A real InOut game is served from its own subdomain, not the bare

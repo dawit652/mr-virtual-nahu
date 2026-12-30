@@ -75,7 +75,10 @@ ALWAYS_OK = ("fonts.googleapis.com", "fonts.gstatic.com")
 # accused, because its file list cannot settle the question.
 LOOKS_LOADED = {
     "mancala": {"kind": "svg", "least": 20},
-    "2j": {"kind": "doj", "least": 40},
+    # Ten complete 2J games had 46 to 100 .doj files. The /web-games/ engine
+    # (Aviator) has none at all, so the rule leaves it out.
+    "2j": {"kind": "doj", "least": 40,
+           "only_when": {"host": "game.wlfun777.link", "not_path": "/web-games/"}},
     "inout": {"kind": "png", "least": 2,
               "only_when": {"host_suffix": ".golden-eggs.games",
                             "except_hosts": ("games.", "api.", "cdn.", "i18n.")}},
@@ -192,11 +195,27 @@ def never_opened(resources) -> bool:
     return bool(got) and all(ERROR_PAGE in r["url"] for r in got)
 
 
+# A file type a game must have fetched from its own host once its artwork has
+# started loading. A 2J game that stopped early (Golden Ox) had only the 5 .doj
+# files the numbered hosts share, and none of its own. Passing this proves only
+# that the artwork started, so the count above stays as a hint.
+OWN_ARTWORK = {"2j": {"kind": "doj", "host": "game.wlfun777.link"}}
+
+
+def host_of(url: str) -> str:
+    parts = url.split("/")
+    return parts[2].lower() if len(parts) > 2 else ""
+
+
 def engine_matches(rule, resources) -> bool:
     """Whether these files come from the engine a rule was measured on."""
     urls = [r["url"] for r in resources if r.get("download")]
     if "path" in rule:
         return any(rule["path"] in u for u in urls)
+    if "host" in rule:
+        if rule.get("not_path") and any(rule["not_path"] in u for u in urls):
+            return False
+        return any(host_of(u) == rule["host"] for u in urls)
     suffix = rule["host_suffix"]
     for u in urls:
         parts = u.split("/")
@@ -241,6 +260,11 @@ def short_reason(provider: str, resources):
     want = signature_for(provider, resources)
     if not want:
         return "", False, False
+    own = OWN_ARTWORK.get(provider)
+    if own and not any(r.get("download") and r.get("type") == own["kind"]
+                       and host_of(r["url"]) == own["host"] for r in resources):
+        return (f"it fetched no .{own['kind']} file of its own from {own['host']}, "
+                "so its artwork never started loading"), True, True
     have = sum(1 for r in resources
                if r.get("download") and r.get("type") == want["kind"])
     if have >= want["least"]:
