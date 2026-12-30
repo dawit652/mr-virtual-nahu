@@ -1,4 +1,14 @@
 provider,id,name,files_listed,files_saved,bytes,failed_files,failure_reasons,file_types
+2j,2036,AVIATOR,78,78,4700041,0,,png:64 js:6 css:2 mp3:2 ttf:2 svg:2
+2j,1051,FORTUNE RABBIT,148,148,27118160,0,,json:67 doj:56 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
+2j,1089,NEON GOLD,418,418,44263588,0,,json:205 doj:100 mp3:87 js:12 ttf:6 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
+2j,2026,CRASH II,157,157,17067464,0,,json:84 doj:46 js:14 zip:5 ttf:4 css:1 png:1 gif:1 ico:1
+2j,1039,GOLDEN CENTURY,139,139,30106285,0,,json:69 doj:47 js:12 ttf:4 zip:3 css:1 png:1 gif:1 ico:1
+2j,1033,MONEY MANIA,148,148,22966363,0,,json:71 doj:53 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1
+2j,1036,Fortune Tiger,149,149,26328270,0,,json:71 doj:52 js:12 ttf:7 zip:3 css:1 png:1 gif:1 ico:1
+2j,1037,Golden Ox,48,48,8488123,0,,json:20 js:12 png:5 doj:5 ttf:2 css:1 gif:1 ico:1 zip:1
+2j,1048,GOLDEN BUFFALO,173,173,35700902,0,,json:84 doj:65 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1
+2j,1059,FORTUNE GEMS,195,195,22364273,0,,json:96 doj:67 js:12 mp3:8 ttf:5 zip:3 css:1 png:1 gif:1 ico:1
 2j,1035,FAFAFA,185,185,25252323,0,,json:90 other:70 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
 2j,2024,SABONG,171,171,29561422,0,,json:90 other:55 js:14 zip:5 ttf:3 css:1 png:1 gif:1 ico:1
 inout,jokers-clash-v2,Joker Clash,161,161,33225999,0,,mp3:59 json:41 png:36 atlas:12 js:6 css:2 woff2:2 stylesheet:1 svg:1 ico:1
