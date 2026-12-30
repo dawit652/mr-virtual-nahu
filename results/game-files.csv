@@ -88,6 +88,9 @@ inout,fruit-love-fever-v2,Fruit Love Fever,115,115,23570099,0,,webp:29 ogg:28 pn
 inout,pulsar,Pulsar,44,44,9123946,0,,mp3:17 png:7 js:6 json:4 woff2:3 atlas:3 svg:2 css:1 ico:1
 inout,joker-pyre-v2,Joker Pyre,172,172,19007321,0,,ogg:61 json:43 png:41 atlas:12 js:6 woff2:4 css:2 mp3:1 svg:1 ico:1
 inout,genie-pots,Genie Pots,188,188,32512187,0,,mp3:74 webp:50 json:38 woff2:7 js:6 atlas:5 css:2 svg:2 png:2 ico:1 woff:1
+inout,sugar-pop-v1,Sugar Pop,111,111,67731218,0,,webm:36 png:31 json:18 atlas:8 js:6 woff2:6 css:2 svg:1 ico:1 woff:1 webp:1
+inout,genie-pots-v1,Genie Pots,188,188,32512187,0,,mp3:74 webp:50 json:38 woff2:7 js:6 atlas:5 css:2 svg:2 png:2 ico:1 woff:1
+inout,sugar-pop,Sugar Pop,111,111,67731218,0,,webm:36 png:31 json:18 atlas:8 js:6 woff2:6 css:2 svg:1 ico:1 woff:1 webp:1
 livevegas,11,Speed BlackJack C,98,98,5832065,0,,svg:50 webp:11 mp3:9 png:9 js:5 avif:4 otf:4 css:3 jpg:2 json:1
 livevegas,vip:5,Russian Poker,27,27,13366092,0,,js:12 svg:4 otf:4 css:3 png:2 webp:1 mp3:1
 livevegas,vip:12,Texas Ultimate,29,29,13374669,0,,js:14 svg:4 otf:4 css:3 png:2 webp:1 mp3:1
@@ -258,3 +261,5 @@ mancala,6b045acc6d7d07d217da9564,Hold my Chicken!,165,165,8961606,0,,ogg:38 svg:
 mancala,6b07f0e1ca3b6bf608263e4b,Cherry Bombs Deluxe,205,205,8104911,0,,ogg:57 svg:32 png:26 skel:23 atlas:23 webp:23 js:7 css:5 woff2:3 json:3 txt:1 ico:1 xml:1
 mancala,6b17fa5f6711152ee23eaeb6,Coin Cryptex,258,258,11868269,0,,ogg:66 skel:35 atlas:35 webp:35 png:33 svg:32 js:7 css:5 woff2:3 xml:3 json:2 txt:1 ico:1
 mancala,6b17fa806711152ee23eaf1e,Zeus Legacy: Hold and Win,223,223,13720804,0,,ogg:54 svg:32 skel:28 atlas:28 webp:28 png:27 js:7 css:5 xml:5 woff2:4 json:3 txt:1 ico:1
+inout,dragon-pots-v3,Dragon Pots,209,209,24394307,0,,webm:70 png:63 json:37 jpg:13 js:6 webp:6 woff2:4 atlas:4 css:2 svg:2 ico:1 woff:1
+inout,pharaoh-pots-v1,Pharaoh Pots,228,228,31165574,0,,webm:72 png:68 json:38 jpg:14 webp:10 woff2:7 js:6 atlas:5 svg:3 css:2 ico:1 woff:1 ttf:1
