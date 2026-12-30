@@ -9,6 +9,16 @@ provider,id,name,files_listed,files_saved,bytes,failed_files,failure_reasons,fil
 2j,1037,Golden Ox,48,48,8488123,0,,json:20 js:12 png:5 doj:5 ttf:2 css:1 gif:1 ico:1 zip:1
 2j,1048,GOLDEN BUFFALO,173,173,35700902,0,,json:84 doj:65 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1
 2j,1059,FORTUNE GEMS,195,195,22364273,0,,json:96 doj:67 js:12 mp3:8 ttf:5 zip:3 css:1 png:1 gif:1 ico:1
+2j,1023,RISING FORTUNES,181,181,55182827,0,,json:88 doj:66 js:12 ttf:6 zip:3 css:1 png:1 gif:1 ico:1 jpg:1 mp3:1
+2j,1079,LABUBU'S LUCKY BOX,167,167,18562006,0,,json:80 doj:62 js:12 ttf:6 zip:3 css:1 png:1 gif:1 ico:1
+2j,1056,RAILROAD RICHES,145,145,23264412,0,,json:65 doj:55 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
+2j,1072,KING KONG,163,163,21263193,0,,json:75 doj:63 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
+2j,1081,WILD BANDITO,234,234,31265175,0,,json:125 doj:80 js:12 ttf:6 zip:3 mp3:3 css:1 png:1 gif:1 ico:1 jpg:1
+2j,4001,FISHDOM,80,80,10686074,0,,json:41 doj:19 js:13 gif:2 ttf:2 css:1 ico:1 zip:1
+2j,1054,FORTUNE MOUSE,158,158,21200824,0,,json:73 doj:60 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
+2j,1032,JIN JI MAHJONG,190,190,34059546,0,,json:92 doj:62 js:12 mp3:11 ttf:6 zip:3 css:1 png:1 gif:1 ico:1
+2j,1095,FORTUNE GARUDA 500,177,177,28016972,0,,json:83 doj:68 js:12 ttf:6 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
+2j,1047,SUPER ACE,151,151,26403720,0,,json:74 doj:52 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
 2j,1035,FAFAFA,185,185,25252323,0,,json:90 other:70 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
 2j,2024,SABONG,171,171,29561422,0,,json:90 other:55 js:14 zip:5 ttf:3 css:1 png:1 gif:1 ico:1
 inout,jokers-clash-v2,Joker Clash,161,161,33225999,0,,mp3:59 json:41 png:36 atlas:12 js:6 css:2 woff2:2 stylesheet:1 svg:1 ico:1
