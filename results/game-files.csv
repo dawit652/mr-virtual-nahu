@@ -49,6 +49,16 @@ provider,id,name,files_listed,files_saved,bytes,failed_files,failure_reasons,fil
 2j,1064,X-PLOSIVE ROCK,150,150,24665652,0,,json:69 doj:56 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
 2j,1065,Y-PLOSIVE ROCK,151,151,23741905,0,,json:69 doj:57 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
 2j,1063,COSMIC BLITZ,471,471,23380200,0,,json:252 doj:111 mp3:83 js:12 ttf:6 zip:3 css:1 png:1 gif:1 ico:1
+2j,1062,Fish On! Bass Hunter,518,518,35057275,0,,json:253 doj:181 mp3:59 js:12 ttf:6 zip:2 css:1 png:1 gif:1 ico:1 jpg:1
+2j,1060,Money Mania II,130,130,30601870,0,,json:65 doj:39 js:12 ttf:6 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
+2j,1057,BELL DEER,171,171,18735194,0,,json:80 doj:66 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
+2j,1055,PUMPKIN PARTY,149,149,30509013,0,,json:74 doj:52 js:12 ttf:4 zip:3 css:1 png:1 gif:1 ico:1
+2j,1053,SWEET BONANZA,183,183,27359597,0,,json:90 doj:70 js:12 ttf:4 zip:3 css:1 png:1 gif:1 ico:1
+2j,1052,STARLIGHT PRINCESS 1000,178,178,26701511,0,,json:87 doj:68 js:12 ttf:4 zip:3 css:1 png:1 gif:1 ico:1
+2j,1050,PIGGY BANKIN,152,152,24612414,0,,json:73 doj:56 js:12 ttf:4 zip:3 css:1 png:1 gif:1 ico:1
+2j,1049,ORB OF GANESHA,179,179,45976586,0,,json:92 doj:62 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
+2j,1046,TREASURE OF AZTEC,148,148,33523910,0,,json:73 doj:52 js:12 ttf:4 zip:3 css:1 png:1 gif:1 ico:1
+2j,1042,JIN LOONG,156,156,42700286,0,,json:76 doj:57 js:12 ttf:4 zip:3 css:1 png:1 gif:1 ico:1
 2j,1035,FAFAFA,185,185,25252323,0,,json:90 other:70 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
 2j,2024,SABONG,171,171,29561422,0,,json:90 other:55 js:14 zip:5 ttf:3 css:1 png:1 gif:1 ico:1
 inout,jokers-clash-v2,Joker Clash,161,161,33225999,0,,mp3:59 json:41 png:36 atlas:12 js:6 css:2 woff2:2 stylesheet:1 svg:1 ico:1
