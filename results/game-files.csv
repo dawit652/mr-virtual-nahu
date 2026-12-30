@@ -29,6 +29,16 @@ provider,id,name,files_listed,files_saved,bytes,failed_files,failure_reasons,fil
 2j,1092,COIN STRIKE 2,304,304,41965855,0,,json:155 mp3:71 doj:54 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1
 2j,1067,FATHER KIM,208,208,27008538,0,,json:103 doj:81 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1
 2j,1086,AFRICAN BUFFALO,177,177,27360644,0,,json:87 doj:65 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
+2j,1096,LEGACY OF DEAD,176,176,30911895,0,,json:87 doj:61 js:12 ttf:8 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
+2j,1094,TRIPLE FORTUNE GOD,475,475,58008664,0,,json:232 doj:133 mp3:82 js:12 ttf:5 zip:3 bin:3 png:2 css:1 gif:1 ico:1
+2j,1101,ROCKET RICHES,158,158,27377666,0,,json:80 doj:55 js:10 ttf:5 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
+2j,1097,GOLD MINE EXPRESS,180,180,34189107,0,,json:86 doj:68 js:12 ttf:6 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
+2j,1100,DEVIL'S TREASURES TWINS,187,187,40909230,0,,json:88 doj:74 js:12 ttf:5 zip:3 png:2 css:1 gif:1 ico:1
+2j,1087,JOKER CARNIVAL,155,155,20429735,0,,json:77 doj:52 js:12 ttf:6 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
+2j,1093,HAPPY PROSPEROUS,151,151,25338273,0,,json:75 doj:51 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
+2j,1080,TRIPLE FORTUNE,297,297,28340025,0,,json:149 doj:73 mp3:51 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1
+2j,1078,BUBUGAO,391,391,33853326,0,,json:194 doj:96 mp3:76 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
+2j,1076,GOLDEN RICHES,192,192,20692767,0,,json:91 doj:77 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1
 2j,1035,FAFAFA,185,185,25252323,0,,json:90 other:70 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
 2j,2024,SABONG,171,171,29561422,0,,json:90 other:55 js:14 zip:5 ttf:3 css:1 png:1 gif:1 ico:1
 inout,jokers-clash-v2,Joker Clash,161,161,33225999,0,,mp3:59 json:41 png:36 atlas:12 js:6 css:2 woff2:2 stylesheet:1 svg:1 ico:1
