@@ -68,6 +68,16 @@ inout,penalty-nations-cup,Penalty National Cup,87,87,22034506,0,,webm:24 png:21 
 inout,joker-pyre,Joker Pyre,145,145,18330471,0,,ogg:61 json:43 png:18 atlas:12 js:5 css:2 mp3:1 svg:1 woff2:1 ico:1
 inout,keno,Keno,44,44,6559858,0,,png:20 js:8 webm:3 svg:3 woff2:3 css:2 json:2 jpg:2 ico:1
 inout,royal-drop,Royal Drop,79,79,10179520,0,,ogg:36 png:12 json:11 atlas:10 js:5 css:2 svg:1 woff2:1 ico:1
+inout,jokers-clash,Joker Clash,160,160,33221422,0,,mp3:59 json:41 png:36 atlas:12 js:6 css:2 woff2:2 svg:1 ico:1
+inout,rump-and-friends,Rump And Friends,229,229,33333119,0,,mp3:110 json:48 png:40 atlas:13 js:6 woff2:4 webp:4 css:2 svg:1 ico:1
+inout,dragon-pots,Dragon Pots,209,209,24394307,0,,webm:70 png:63 json:37 jpg:13 js:6 webp:6 woff2:4 atlas:4 css:2 svg:2 ico:1 woff:1
+inout,fruit-love-fever,Fruit Love Fever,82,82,21654519,0,,ogg:28 png:20 json:13 atlas:6 js:5 webp:4 css:2 mp3:1 svg:1 woff2:1 ico:1
+inout,megablock-empire,MegaBlock Empire,55,54,10038605,1,refused by server x1,png:25 js:12 ktx2:6 css:3 json:3 woff2:2 m4a:1 wasm:1 webp:1
+inout,tower-dash,Tower Dash,108,108,28689749,0,,mp3:65 json:17 atlas:12 js:5 png:5 css:1 svg:1 woff2:1 ico:1
+inout,megablock,Megablock,132,132,6110139,0,,js:77 m4a:20 css:17 json:4 woff2:4 png:2 atlas:2 ktx2:2 ico:1 svg:1 wasm:1 skel:1
+inout,chicken-road,Chicken Road,58,58,6309599,0,,png:32 js:8 webm:5 svg:4 woff2:4 json:2 css:2 ico:1
+inout,zeus-flip,Zeus Flip,127,127,26153952,0,,webm:48 json:26 png:16 webp:12 atlas:9 js:6 css:2 svg:2 woff2:2 ttf:2 ico:1 woff:1
+inout,aztec-totem,Aztec Totem,172,172,16617949,0,,js:51 atlas:28 json:22 webp:22 css:14 png:9 skel:9 ktx2:6 woff2:3 ttf:3 m4a:2 ico:1 svg:1 wasm:1
 livevegas,11,Speed BlackJack C,98,98,5832065,0,,svg:50 webp:11 mp3:9 png:9 js:5 avif:4 otf:4 css:3 jpg:2 json:1
 livevegas,vip:5,Russian Poker,27,27,13366092,0,,js:12 svg:4 otf:4 css:3 png:2 webp:1 mp3:1
 livevegas,vip:12,Texas Ultimate,29,29,13374669,0,,js:14 svg:4 otf:4 css:3 png:2 webp:1 mp3:1
