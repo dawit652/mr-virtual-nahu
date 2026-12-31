@@ -70,6 +70,16 @@ provider,id,name,files_listed,files_saved,bytes,failed_files,failure_reasons,fil
 2j,1027,FORTUNE DRAGON,160,160,42955340,0,,json:77 doj:56 js:12 ttf:7 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
 2j,1026,FORTUNE BAMBOO PANDA,155,155,27634898,0,,json:72 doj:52 js:12 ttf:7 mp3:5 zip:3 css:1 png:1 gif:1 ico:1
 2j,1025,MR.FRANKENSTEIN,156,156,23254109,0,,json:76 doj:57 js:12 ttf:4 zip:3 css:1 png:1 gif:1 ico:1
+2j,1024,JUNGLE TIGER,134,134,28652043,0,,json:69 doj:41 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1
+2j,1022,HALLOWEEN,135,135,15555960,0,,json:65 doj:47 js:12 ttf:4 zip:3 css:1 png:1 gif:1 ico:1
+2j,1020,MERMAID'S DANCE,169,169,30138593,0,,json:80 doj:64 js:12 ttf:6 zip:3 css:1 png:1 gif:1 ico:1
+2j,1019,FRUIT MARY,143,143,18605380,0,,json:65 doj:54 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1
+2j,1018,RAMPAGE BUFFALO,182,182,25822996,0,,json:88 doj:71 js:12 ttf:4 zip:3 css:1 png:1 gif:1 ico:1
+2j,1017,ZEUS POWER,179,179,23953755,0,,json:86 doj:70 js:12 ttf:4 zip:3 css:1 png:1 gif:1 ico:1
+2j,1016,GOD OF FORTUNE,139,139,19429114,0,,json:66 doj:50 js:12 ttf:4 zip:3 css:1 png:1 gif:1 ico:1
+2j,1012,PHOENIX,174,174,18941209,0,,json:82 doj:68 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1
+2j,1011,LAND OF GEMS,157,157,32227857,0,,json:76 doj:56 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
+2j,1010,WILD VEGAS,132,132,20013005,0,,json:64 doj:45 js:12 ttf:4 zip:3 css:1 png:1 gif:1 ico:1
 2j,2024,SABONG,171,171,29561422,0,,json:90 other:55 js:14 zip:5 ttf:3 css:1 png:1 gif:1 ico:1
 inout,jokers-clash-v2,Joker Clash,161,161,33225999,0,,mp3:59 json:41 png:36 atlas:12 js:6 css:2 woff2:2 stylesheet:1 svg:1 ico:1
 inout,chicken-road-vegas,Chicken Road Vegas,49,49,8506687,0,,png:15 webm:9 js:6 json:6 atlas:4 woff2:3 css:2 svg:2 mp3:1 ico:1
