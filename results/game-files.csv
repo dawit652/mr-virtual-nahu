@@ -80,6 +80,16 @@ provider,id,name,files_listed,files_saved,bytes,failed_files,failure_reasons,fil
 2j,1012,PHOENIX,174,174,18941209,0,,json:82 doj:68 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1
 2j,1011,LAND OF GEMS,157,157,32227857,0,,json:76 doj:56 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
 2j,1010,WILD VEGAS,132,132,20013005,0,,json:64 doj:45 js:12 ttf:4 zip:3 css:1 png:1 gif:1 ico:1
+2j,1009,FOOTBALL,150,150,20433904,0,,json:74 doj:53 js:12 ttf:4 zip:3 css:1 png:1 gif:1 ico:1
+2j,1008,BINGO LUCKY CLOVER,150,150,29993399,0,,json:71 doj:54 js:12 ttf:6 zip:3 css:1 png:1 gif:1 ico:1
+2j,1007,777 FRUIT,173,173,26059192,0,,json:83 doj:65 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
+2j,1006,ELVES,170,170,30995920,0,,json:78 doj:68 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1
+2j,1005,GOD OF WEALTH,259,259,28203232,0,,json:132 doj:81 mp3:19 js:12 ttf:6 zip:3 css:1 png:1 gif:1 ico:1 jpg:1 plist:1
+2j,6017,INFERNO,103,103,19190255,0,,json:45 doj:30 js:14 zip:5 ttf:4 css:1 png:1 gif:1 ico:1 plist:1
+2j,6019,CRICKET ROAD,54,54,8323160,0,,json:24 js:14 png:5 doj:5 ttf:2 css:1 gif:1 ico:1 zip:1
+2j,2041,JAVLIN JEET,29,29,11744234,0,,png:9 js:6 woff2:4 jpg:3 css:2 mp3:2 ttf:2 ico:1
+2j,1098,FORTUNE TIGER,162,162,33549308,0,,json:76 doj:58 js:12 ttf:8 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
+2j,1099,FORTUNE OX,165,165,37430341,0,,json:78 doj:60 js:12 ttf:7 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
 2j,2024,SABONG,171,171,29561422,0,,json:90 other:55 js:14 zip:5 ttf:3 css:1 png:1 gif:1 ico:1
 inout,jokers-clash-v2,Joker Clash,161,161,33225999,0,,mp3:59 json:41 png:36 atlas:12 js:6 css:2 woff2:2 stylesheet:1 svg:1 ico:1
 inout,chicken-road-vegas,Chicken Road Vegas,49,49,8506687,0,,png:15 webm:9 js:6 json:6 atlas:4 woff2:3 css:2 svg:2 mp3:1 ico:1
