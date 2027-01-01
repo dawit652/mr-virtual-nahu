@@ -90,6 +90,16 @@ provider,id,name,files_listed,files_saved,bytes,failed_files,failure_reasons,fil
 2j,2041,JAVLIN JEET,29,29,11744234,0,,png:9 js:6 woff2:4 jpg:3 css:2 mp3:2 ttf:2 ico:1
 2j,1098,FORTUNE TIGER,162,162,33549308,0,,json:76 doj:58 js:12 ttf:8 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
 2j,1099,FORTUNE OX,165,165,37430341,0,,json:78 doj:60 js:12 ttf:7 zip:3 css:1 png:1 gif:1 ico:1 jpg:1
+2j,2040,TURBO CASH,33,33,7564818,0,,png:13 js:6 woff2:3 svg:3 css:2 mp3:2 ttf:2 jpg:1 ico:1
+2j,6016,VORTEX,97,97,17328203,0,,json:45 doj:24 js:14 zip:5 ttf:5 css:1 png:1 gif:1 ico:1
+2j,6018,CHICKEN ROAD 2,101,101,13157582,0,,json:45 doj:24 js:14 ttf:9 zip:5 css:1 png:1 gif:1 ico:1
+2j,2037,LUCKY JET,27,27,6814757,0,,js:6 svg:5 woff2:4 webp:3 css:2 mp3:2 ttf:2 jpg:1 ico:1 png:1
+2j,6020,TOWER RUSH,109,109,15421840,0,,json:46 doj:31 js:14 ttf:7 zip:5 mp3:2 css:1 png:1 gif:1 ico:1
+2j,2038,DRAGON B TIGER,97,97,9898228,0,,json:43 doj:33 js:14 ttf:2 css:1 png:1 gif:1 ico:1 zip:1
+2j,2034,CRICKET,150,150,32157662,0,,json:78 doj:45 js:15 zip:5 ttf:3 css:1 png:1 gif:1 ico:1
+2j,6015,CHICKEN RUN,54,54,8245496,0,,json:24 js:14 png:5 doj:5 ttf:2 css:1 gif:1 ico:1 zip:1
+2j,1041,CLEOPATRA'S FLAME,167,167,20487747,0,,json:83 doj:60 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1
+2j,2007,THREE DICE,152,152,16814042,0,,json:82 doj:44 js:14 zip:5 ttf:3 css:1 png:1 gif:1 ico:1
 2j,2024,SABONG,171,171,29561422,0,,json:90 other:55 js:14 zip:5 ttf:3 css:1 png:1 gif:1 ico:1
 inout,jokers-clash-v2,Joker Clash,161,161,33225999,0,,mp3:59 json:41 png:36 atlas:12 js:6 css:2 woff2:2 stylesheet:1 svg:1 ico:1
 inout,chicken-road-vegas,Chicken Road Vegas,49,49,8506687,0,,png:15 webm:9 js:6 json:6 atlas:4 woff2:3 css:2 svg:2 mp3:1 ico:1
