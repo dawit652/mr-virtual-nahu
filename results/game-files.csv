@@ -100,7 +100,59 @@ provider,id,name,files_listed,files_saved,bytes,failed_files,failure_reasons,fil
 2j,6015,CHICKEN RUN,54,54,8245496,0,,json:24 js:14 png:5 doj:5 ttf:2 css:1 gif:1 ico:1 zip:1
 2j,1041,CLEOPATRA'S FLAME,167,167,20487747,0,,json:83 doj:60 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1
 2j,2007,THREE DICE,152,152,16814042,0,,json:82 doj:44 js:14 zip:5 ttf:3 css:1 png:1 gif:1 ico:1
+2j,2032,DIRECTION BOUNTY,55,55,8428913,0,,json:25 js:14 png:5 doj:5 ttf:2 css:1 gif:1 ico:1 zip:1
+2j,3015,TEXAS HOLD'EM,97,97,9704868,0,,json:43 doj:33 js:14 ttf:2 css:1 png:1 gif:1 ico:1 zip:1
+2j,6014,Snakes & Ladders,93,93,12522039,0,,json:47 doj:18 js:14 zip:5 ttf:5 css:1 png:1 gif:1 ico:1
+2j,6000,PLINKO,92,92,11154626,0,,json:44 doj:24 js:13 zip:4 ttf:3 css:1 png:1 gif:1 ico:1
+2j,2017,HORSE RACING,156,156,17778372,0,,json:83 doj:47 js:14 zip:5 ttf:3 css:1 png:1 gif:1 ico:1
+2j,3005,CALL BREAK,97,97,9490406,0,,json:43 doj:33 js:14 ttf:2 css:1 png:1 gif:1 ico:1 zip:1
+2j,2000,DRAGON TIGER,157,157,18915697,0,,json:85 doj:46 js:14 zip:5 ttf:3 css:1 png:1 gif:1 ico:1
+2j,2001,RED VS BLACK,160,160,15901029,0,,json:88 doj:46 js:14 zip:5 ttf:3 css:1 png:1 gif:1 ico:1
+2j,2004,CRASH,166,166,18113269,0,,json:86 doj:53 js:14 zip:5 ttf:4 css:1 png:1 gif:1 ico:1
+2j,2005,BEST OF FIVE,152,152,15656232,0,,json:81 doj:45 js:14 zip:5 ttf:3 css:1 png:1 gif:1 ico:1
+2j,2006,BEST CLUB,174,174,18612060,0,,json:98 doj:50 js:14 zip:5 ttf:3 css:1 png:1 gif:1 ico:1
+2j,4000,FISHING,92,92,10514033,0,,json:43 doj:29 js:13 gif:2 ttf:2 css:1 ico:1 zip:1
+2j,2011,ROULETTE,155,155,19090083,0,,json:83 doj:46 js:14 zip:5 ttf:3 css:1 png:1 gif:1 ico:1
+2j,2014,SIC BO,153,153,16722251,0,,json:82 doj:45 js:14 zip:5 ttf:3 css:1 png:1 gif:1 ico:1
+2j,2022,BACCARAT,158,158,18138590,0,,json:84 doj:47 js:14 zip:5 ttf:4 css:1 png:1 gif:1 ico:1
 2j,2024,SABONG,171,171,29561422,0,,json:90 other:55 js:14 zip:5 ttf:3 css:1 png:1 gif:1 ico:1
+2j,2025,CAR ROULETTE,156,156,21776079,0,,json:81 doj:49 js:14 zip:5 ttf:3 css:1 png:1 gif:1 ico:1
+2j,2029,TOSS A COIN,169,169,18339058,0,,json:94 doj:49 js:14 zip:5 ttf:3 css:1 png:1 gif:1 ico:1
+2j,2030,MYTHICAL ANIMALS,195,195,21345938,0,,json:109 doj:60 js:14 zip:5 ttf:3 css:1 png:1 gif:1 ico:1
+2j,2031,ZOO ROULETTE,156,156,19470781,0,,json:83 doj:47 js:14 zip:5 ttf:3 css:1 png:1 gif:1 ico:1
+2j,6001,MINES,97,97,12765860,0,,json:46 doj:27 js:13 zip:4 ttf:3 css:1 png:1 gif:1 ico:1
+2j,6006,LIMBO,80,80,9632219,0,,json:39 doj:20 js:14 ttf:2 css:1 png:1 gif:1 ico:1 zip:1
+2j,6008,DICE,93,93,18765226,0,,json:47 doj:19 js:14 zip:5 ttf:4 css:1 png:1 gif:1 ico:1
+2j,6011,MINES PLUS,96,96,12317438,0,,json:46 doj:26 js:13 zip:4 ttf:3 css:1 png:1 gif:1 ico:1
+2j,1043,GOLD MANIA,155,155,37658510,0,,json:74 doj:58 js:12 ttf:4 zip:3 css:1 png:1 gif:1 ico:1
+2j,2033,CRAZY WIN,160,160,19163673,0,,json:84 doj:50 js:14 zip:5 ttf:3 css:1 png:1 gif:1 ico:1
+2j,6013,HILO,122,122,12172416,0,,json:76 doj:19 js:14 zip:5 ttf:4 css:1 png:1 gif:1 ico:1
+2j,3010,DOMINO QIUQIU,97,97,9531354,0,,json:43 doj:33 js:14 ttf:2 css:1 png:1 gif:1 ico:1 zip:1
+2j,1045,HUFF N PUFF,154,154,35850183,0,,json:73 doj:57 js:12 ttf:5 zip:3 css:1 png:1 gif:1 ico:1
+2j,2003,7 UP DOWN,155,155,16306819,0,,json:83 doj:46 js:14 zip:5 ttf:3 css:1 png:1 gif:1 ico:1
+2j,2009,JHANDI MUNDA,156,156,15926973,0,,json:83 doj:47 js:14 zip:5 ttf:3 css:1 png:1 gif:1 ico:1
+2j,2018,LUCKY LOTTERY,153,153,16526678,0,,json:82 doj:45 js:14 zip:5 ttf:3 css:1 png:1 gif:1 ico:1
+2j,2020,HOO HEY HOW,156,156,16983479,0,,json:85 doj:45 js:14 zip:5 ttf:3 css:1 png:1 gif:1 ico:1
+2j,2023,TH SICBO,156,156,18261776,0,,json:83 doj:45 js:14 zip:5 ttf:5 css:1 png:1 gif:1 ico:1
+2j,2028,COLOR GAME,153,153,20658951,0,,json:82 doj:45 js:14 zip:5 ttf:3 css:1 png:1 gif:1 ico:1
+2j,3000,POINT RUMMY,97,97,9578546,0,,json:43 doj:33 js:14 ttf:2 css:1 png:1 gif:1 ico:1 zip:1
+2j,3001,TEEN PATTI,97,97,9485665,0,,json:43 doj:33 js:14 ttf:2 css:1 png:1 gif:1 ico:1 zip:1
+2j,3002,TRUCO PAULISTA,97,97,9570100,0,,json:43 doj:33 js:14 ttf:2 css:1 png:1 gif:1 ico:1 zip:1
+2j,3007,BLACK JACK,97,97,9522823,0,,json:43 doj:33 js:14 ttf:2 css:1 png:1 gif:1 ico:1 zip:1
+2j,3008,DOMINO GAPLE,97,97,9451807,0,,json:43 doj:33 js:14 ttf:2 css:1 png:1 gif:1 ico:1 zip:1
+2j,3011,QUICK LUDO,97,97,9515737,0,,json:43 doj:33 js:14 ttf:2 css:1 png:1 gif:1 ico:1 zip:1
+2j,3016,BIG TWO,96,96,9488724,0,,json:42 doj:33 js:14 ttf:2 css:1 png:1 gif:1 ico:1 zip:1
+2j,3018,MAUBINH,97,97,9518157,0,,json:43 doj:33 js:14 ttf:2 css:1 png:1 gif:1 ico:1 zip:1
+2j,3021,TONGITS,97,97,9561637,0,,json:43 doj:33 js:14 ttf:2 css:1 png:1 gif:1 ico:1 zip:1
+2j,3025,DUMMY,96,96,9694379,0,,json:42 doj:33 js:14 ttf:2 css:1 png:1 gif:1 ico:1 zip:1
+2j,3030,CRAZY LUDO,97,97,9576210,0,,json:43 doj:33 js:14 ttf:2 css:1 png:1 gif:1 ico:1 zip:1
+2j,3031,ALLIN POKER,97,97,9547063,0,,json:43 doj:33 js:14 ttf:2 css:1 png:1 gif:1 ico:1 zip:1
+2j,2008,ANDAR BAHAR,151,151,15858940,0,,json:82 doj:45 js:12 zip:5 ttf:3 css:1 png:1 gif:1 ico:1
+2j,3022,POKDENG,97,97,9459456,0,,json:43 doj:33 js:14 ttf:2 css:1 png:1 gif:1 ico:1 zip:1
+2j,3013,REMI,97,97,9482684,0,,json:43 doj:33 js:14 ttf:2 css:1 png:1 gif:1 ico:1 zip:1
+2j,3009,POOL RUMMY,97,97,9613190,0,,json:43 doj:33 js:14 ttf:2 css:1 png:1 gif:1 ico:1 zip:1
+2j,3032,ANDAR VS BAHAR,96,96,9420647,0,,json:42 doj:33 js:14 ttf:2 css:1 png:1 gif:1 ico:1 zip:1
+2j,2035,COLOR PREDICTION,156,156,18815599,0,,json:83 doj:46 js:14 zip:5 ttf:4 css:1 png:1 gif:1 ico:1
 inout,jokers-clash-v2,Joker Clash,161,161,33225999,0,,mp3:59 json:41 png:36 atlas:12 js:6 css:2 woff2:2 stylesheet:1 svg:1 ico:1
 inout,chicken-road-vegas,Chicken Road Vegas,49,49,8506687,0,,png:15 webm:9 js:6 json:6 atlas:4 woff2:3 css:2 svg:2 mp3:1 ico:1
 inout,aviafly,Aviafly,42,42,5489207,0,,js:9 json:9 png:9 webm:5 woff2:3 css:2 svg:2 jpg:2 ico:1
