@@ -71,7 +71,8 @@ Rough sizes, measured: Live Vegas about 3.4 MB a table, InOut 7 to 32 MB a game,
 Final count: 57,895 files, 5.89 GB, for all 416 games. 11 games each have one file their
 server refused, and four Mancala games (Beer Halla, Hyper Xplorer, Bust and Win, Fortune
 Tumble) answered with Cloudflare's error page during this run, so only that page was saved
-for them.
+for them. All four are served from the Originals studio's `*-stage.originals.technology`
+servers, and a second try on 2 Jan 2027 got the same error page for each.
 
 Many 2J table, card and instant games are small: the capture tool calls a 2J game short below
 about 40 `.doj` files, but Mines, Hilo and Andar vs Bahar listed the same number of files on
