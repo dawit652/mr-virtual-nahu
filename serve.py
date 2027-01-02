@@ -20,6 +20,7 @@ import getpass
 import http.cookiejar
 import json
 import os
+import re
 import sys
 import threading
 import time
@@ -32,6 +33,17 @@ from pathlib import Path
 BASE = "https://behulusport.com/tg/api"
 PAGE = Path(__file__).with_name("index.html")
 CACHE_SECONDS = 15
+
+# Golden War: the lobby of every downloaded game, at /golden-war. Its pictures
+# come from the by-url store that tools/fetch_game_assets.py fills, and only by
+# exact stored name (the sha1 of the file's address plus its extension), so this
+# route cannot be walked to any other file on the PC.
+GOLDEN_WAR = Path(__file__).with_name("golden-war")
+ASSET_STORE = Path(__file__).with_name("assets") / "_by-url"
+ASSET_NAME = re.compile(r"^[0-9a-f]{40}(\.[A-Za-z0-9]{1,12})?$")
+ASSET_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+               ".webp": "image/webp", ".avif": "image/avif", ".gif": "image/gif",
+               ".svg": "image/svg+xml"}
 
 # key: (label, path, kind)
 ENDPOINTS = {
@@ -278,8 +290,33 @@ class Handler(BaseHTTPRequestHandler):
             self.open_game(path[6:], urllib.parse.parse_qs(query).get("id", [""])[0])
         elif path.startswith("/api/fetch/") and path[11:] in ENDPOINTS:
             self.reply(200, fetch(path[11:]))
+        elif path in ("/golden-war", "/golden-war/"):
+            self.send_file(GOLDEN_WAR / "index.html", "text/html; charset=utf-8")
+        elif path == "/golden-war/data.json":
+            self.send_file(GOLDEN_WAR / "data.json", "application/json; charset=utf-8")
+        elif path.startswith("/gw-asset/"):
+            name = urllib.parse.unquote(path[10:])
+            kind = ASSET_TYPES.get(Path(name).suffix.lower()) if ASSET_NAME.match(name) else None
+            if kind:
+                self.send_file(ASSET_STORE / name, kind, cache=True)
+            else:
+                self.reply(404, {"error": "not found"})
         else:
             self.reply(404, {"error": "not found"})
+
+    def send_file(self, file, ctype, cache=False):
+        try:
+            body = file.read_bytes()
+        except OSError:
+            return self.reply(404, {"error": "not found"})
+        self.send_response(200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        # Pictures are stored by the sha1 of their address, so they never change.
+        self.send_header("Cache-Control", "max-age=86400" if cache else "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        self.wfile.write(body)
 
     def open_game(self, provider, game_id):
         if self.headers.get("Sec-Fetch-Site") != "same-origin":
@@ -313,6 +350,7 @@ def main():
         if want_login:
             login(remember)
         print(f"Inspector running at http://localhost:{port}  (Ctrl+C to stop)")
+        print(f"Golden War lobby at  http://localhost:{port}/golden-war")
         server.serve_forever()
     except KeyboardInterrupt:
         print("\nStopped")

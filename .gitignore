@@ -23,3 +23,6 @@ __pycache__/
 
 # Files the providers refuse, remembered so they are not requested again.
 /assets/_refused.txt
+
+# Golden War catalogue, rebuilt on this PC from assets/ by tools/build_golden_war.py.
+/golden-war/data.json

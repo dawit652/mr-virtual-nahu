@@ -7,8 +7,8 @@ signed in, with no bets. The only clicks were on intro screens ("Continue", "PLA
 Live Vegas "Stay in the Game" prompt. No bet, spin or deal button was pressed, and the balance
 was never changed.
 
-Last updated 29 Dec 2026. The file-saving run was still going; the counts in
-"Saving the game files" move until it finishes.
+Last updated 2 Jan 2027. The file-saving run is finished: every one of the 416 provider
+games has its files recorded in `results/game-files.csv`.
 
 ## What loads
 
@@ -66,8 +66,17 @@ and `tools/fetch_game_assets.py`. What that gets, and what it cannot:
   ordinary images.
 
 Rough sizes, measured: Live Vegas about 3.4 MB a table, InOut 7 to 32 MB a game, Mancala about
-10 MB, 2J 24 to 28 MB. All 416 games would come to roughly 7 GB and one to two days of
-continuous running.
+10 MB, 2J 24 to 28 MB.
+
+Final count: 57,895 files, 5.89 GB, for all 416 games. 11 games each have one file their
+server refused, and four Mancala games (Beer Halla, Hyper Xplorer, Bust and Win, Fortune
+Tumble) answered with Cloudflare's error page during this run, so only that page was saved
+for them.
+
+Many 2J table, card and instant games are small: the capture tool calls a 2J game short below
+about 40 `.doj` files, but Mines, Hilo and Andar vs Bahar listed the same number of files on
+every try of a second run, so they are whole games, not stalled loads. The record keeps the
+first capture of each, which held the most files.
 
 Nothing downloaded is committed here. `assets/` and `manifests/` are git-ignored, because the
 files belong to the game companies and this repository is public.
@@ -81,7 +90,22 @@ files belong to the game companies and this repository is public.
   made here from screenshots rather than downloaded. One per game is slow to make, so they cover
   a few games rather than all of them.
 
-Neither CSV holds a launch URL or session value.
+Neither CSV holds a launch URL or session value. `tools/build_game_files.py` rebuilds
+`game-files.csv` from the per-game file lists in `assets/`.
+
+## Golden War
+
+Golden War is a lobby of every downloaded game, at `http://localhost:8765/golden-war` while
+`serve.py` runs. It lists all 416 games across the four studios, with search, studio and
+category filters, and shows what was saved for each one. Its pictures come from each game's
+own downloaded files. 2J's artwork is scrambled (`.doj`), so most 2J games, and any game
+whose only picture is shared with others, get a card with the game's name instead.
+
+Play opens the real game through the inspector's own launch link, signed in as the player,
+so it uses the real balance. The page never sees the launch address or the session.
+
+`tools/build_golden_war.py` builds its catalogue, `golden-war/data.json`, from the downloads
+on this PC. That file is git-ignored, like `assets/`.
 
 ## Notes
 
