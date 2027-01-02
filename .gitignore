@@ -1,0 +1,28 @@
+# Files downloaded from the games for inspection. They are the game companies'
+# own art, audio and code, and this repository is public, so they stay on the
+# player's own machine and are never committed here.
+/assets/
+
+# Per-game file lists sit next to the files they describe, on that machine.
+# The repo gets results/game-files.csv, the per-game totals, instead.
+/manifests/
+
+# The player's own recordings, linked into the project folder on their PC.
+/clips/
+
+# Saved sign-in and anything else holding a credential.
+login.bin
+*.token
+
+# Local copies the device session keeps before it overwrites a results file.
+/results/backup-*/
+
+# Python bytecode.
+__pycache__/
+*.pyc
+
+# Files the providers refuse, remembered so they are not requested again.
+/assets/_refused.txt
+
+# Golden War catalogue, rebuilt on this PC from assets/ by tools/build_golden_war.py.
+/golden-war/data.json

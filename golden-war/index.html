@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>Golden War</title>
+<style>
+:root{color-scheme:dark;--bg:#0c0c0e;--panel:#141417;--card:#1a1a1f;--line:#2b2b32;--ink:#f3efe6;--dim:#a39e92;
+--gold:#e6b93a;--gold2:#f7d774;--gold3:#8a6a1a;--red:#e0674f;--ok:#7fcf8a;
+--p2j:#e0622f;--pmancala:#3fa56e;--pinout:#4a8ef0;--plivevegas:#c257a8}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,sans-serif;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
+background:radial-gradient(900px 420px at 50% -120px,rgba(230,185,58,.16),transparent 70%),radial-gradient(600px 300px at 100% 0,rgba(224,103,79,.07),transparent 70%)}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+header{padding:26px clamp(16px,4vw,44px) 10px;display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:14px}
+.crest{width:54px;height:54px;flex:none}
+h1{margin:0;font:700 clamp(30px,5vw,46px)/1 "Bahnschrift","Oswald","Arial Narrow",Impact,sans-serif;letter-spacing:.08em;text-transform:uppercase;
+background:linear-gradient(180deg,var(--gold2) 10%,var(--gold) 55%,var(--gold3) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+filter:drop-shadow(0 2px 0 rgba(0,0,0,.6))}
+.tag{margin:6px 0 0;color:var(--dim);font-size:13px;letter-spacing:.04em}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-width:96px}
+.stat b{display:block;font:700 20px/1.1 "Bahnschrift","Segoe UI",sans-serif;color:var(--gold2)}.stat span{font-size:12px;color:var(--dim)}
+#session{font-size:12.5px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--dim)}
+#session.on{color:var(--ok);border-color:rgba(127,207,138,.4)}#session.off{color:var(--red);border-color:rgba(224,103,79,.4)}
+.tools{position:sticky;top:0;z-index:3;padding:12px clamp(16px,4vw,44px);background:rgba(12,12,14,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);
+display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tools input[type=search]{flex:1 1 220px;max-width:360px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;font-size:13.5px;display:flex;gap:7px;align-items:center}
+.chip i{width:9px;height:9px;border-radius:50%;display:inline-block;background:var(--c,var(--gold))}
+.chip small{color:var(--dim)}
+.chip[aria-pressed=true]{border-color:var(--gold);background:linear-gradient(180deg,rgba(230,185,58,.22),rgba(230,185,58,.08));color:var(--gold2)}
+.tools select{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 10px;max-width:230px}
+#count{color:var(--dim);font-size:13px;margin-left:auto}
+main{padding:18px clamp(16px,4vw,44px) 60px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:14px}
+.card{position:relative;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0;overflow:hidden;
+transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease;display:flex;flex-direction:column}
+.card:hover{transform:translateY(-3px);border-color:var(--gold3);box-shadow:0 10px 28px rgba(0,0,0,.5),0 0 0 1px rgba(230,185,58,.18)}
+.cover{position:relative;aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden;
+background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--c) 30%,#26262c),#111114 75%)}
+.cover img{width:82%;height:82%;object-fit:contain;filter:drop-shadow(0 6px 14px rgba(0,0,0,.55))}
+.namecard{position:absolute;inset:10px;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:6px;overflow:hidden;
+border:1px solid rgba(230,185,58,.28);border-radius:8px;box-shadow:inset 0 0 24px rgba(0,0,0,.45);
+font:700 22px/1.05 "Bahnschrift","Arial Narrow",sans-serif;letter-spacing:.04em;color:var(--gold2);text-transform:uppercase;
+text-shadow:0 2px 0 rgba(0,0,0,.65);text-align:center;padding:12px 10px}
+/* flex:none so the box never squeezes the name to a height between two lines;
+   fitNames() shrinks the few long names that would not fit instead. */
+.namecard .nm{flex:none;max-width:100%;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word}
+/* Fit the longest word to the card's width (--w is its length), capped by how
+   long the whole name is, so no word is ever broken mid-way ("88 FORTUNE|S"). */
+.cover{container-type:inline-size}
+.namecard{font-size:clamp(12px,min(var(--max,26px),calc((100cqi - 48px) / (var(--w,8) * .68))),34px)}
+.namecard.s1{--max:32px}.namecard.s2{--max:26px}.namecard.s3{--max:21px}.namecard.s4{--max:17px}
+.namecard small{flex:none;font:600 10.5px/1.2 "Segoe UI",sans-serif;letter-spacing:.18em;color:color-mix(in srgb,var(--c) 60%,#fff);text-shadow:none}
+.namecard::before,.namecard::after{content:"";position:absolute;left:50%;width:34px;height:1px;margin-left:-17px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.namecard::before{top:6px}.namecard::after{bottom:6px}
+.badge{position:absolute;top:8px;left:8px;font:700 10.5px/1 "Segoe UI",sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:5px 7px;border-radius:5px;
+background:rgba(0,0,0,.6);color:#fff;border:1px solid color-mix(in srgb,var(--c) 70%,transparent)}
+.warn{position:absolute;top:8px;right:8px;font:700 10px/1 "Segoe UI",sans-serif;padding:5px 7px;border-radius:5px;background:rgba(224,103,79,.9);color:#fff}
+.info{padding:10px 11px 12px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.info strong{font-size:14.5px;line-height:1.25;overflow-wrap:anywhere}
+.info span{font-size:12px;color:var(--dim)}
+.empty{color:var(--dim);padding:40px 0;text-align:center}
+dialog{width:min(760px,94vw);max-height:90vh;padding:0;border:1px solid var(--gold3);border-radius:14px;background:var(--panel);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.7)}
+dialog::backdrop{background:rgba(0,0,0,.66);backdrop-filter:blur(3px)}
+.dhead{display:grid;grid-template-columns:200px 1fr;gap:18px;padding:20px}
+.dhead .cover{border-radius:10px;border:1px solid var(--line)}
+.dhead h2{margin:2px 0 6px;font:700 26px/1.1 "Bahnschrift","Arial Narrow",sans-serif;letter-spacing:.03em;color:var(--gold2)}
+.dhead p{margin:3px 0;color:var(--dim);font-size:13.5px}.dhead p b{color:var(--ink);font-weight:600}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 14px;font-weight:600}
+.btn.gold{border-color:var(--gold);background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1b1403}
+.btn.gold:hover{filter:brightness(1.07)}.btn[disabled]{opacity:.45;cursor:not-allowed}
+.note{margin:10px 0 0;font-size:12.5px;color:var(--dim)}.note.bad{color:var(--red)}
+.dbody{padding:0 20px 20px}
+.dbody h3{margin:6px 0 10px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.types{display:grid;gap:6px}
+.trow{display:grid;grid-template-columns:70px 1fr 48px;gap:10px;align-items:center;font-size:13px}
+.trow .bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.trow .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold3),var(--gold2))}
+.trow em{font-style:normal;color:var(--dim);text-align:right}
+#player{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;background:#000}
+#player header{padding:8px 12px;display:flex;gap:10px;align-items:center;background:var(--panel);border-bottom:1px solid var(--gold3)}
+#player header strong{flex:1;color:var(--gold2);font:700 17px/1.2 "Bahnschrift",sans-serif;letter-spacing:.04em;overflow-wrap:anywhere}
+#frame{flex:1;min-height:0}#frame iframe{display:block;width:100%;height:100%;border:0;background:#000}
+[hidden]{display:none!important}
+footer{padding:0 clamp(16px,4vw,44px) 30px;color:var(--dim);font-size:12.5px}
+@media(max-width:620px){.dhead{grid-template-columns:1fr}.dhead .cover{max-width:260px}#count{margin-left:0;width:100%}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+</style></head><body>
+<header>
+  <div class="brand">
+    <svg class="crest" viewBox="0 0 64 64" aria-hidden="true">
+      <defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d774"/><stop offset=".6" stop-color="#e6b93a"/><stop offset="1" stop-color="#8a6a1a"/></linearGradient></defs>
+      <path d="M32 3 56 12v18c0 15-10 26-24 31C18 56 8 45 8 30V12z" fill="#16161a" stroke="url(#gg)" stroke-width="3"/>
+      <path d="M21 41 41 21M43 41 23 21" stroke="url(#gg)" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M17 45l6-2-4-4zM47 45l-6-2 4-4z" fill="url(#gg)"/>
+      <circle cx="32" cy="31" r="4.5" fill="url(#gg)"/>
+    </svg>
+    <div><h1>Golden War</h1><p class="tag">Every downloaded game, in one place</p></div>
+  </div>
+  <div class="stats" id="stats"></div>
+  <span id="session" role="status">Checking sign-in…</span>
+</header>
+<div class="tools">
+  <input id="q" type="search" placeholder="Search games" aria-label="Search games">
+  <div class="chips" id="chips" role="group" aria-label="Studio"></div>
+  <select id="cat" aria-label="Category"></select>
+  <select id="sort" aria-label="Sort">
+    <option value="name">Sort: name</option>
+    <option value="size">Sort: biggest download</option>
+    <option value="files">Sort: most files</option>
+    <option value="provider">Sort: studio</option>
+  </select>
+  <span id="count" role="status"></span>
+</div>
+<main><div class="grid" id="grid"></div><p class="empty" id="empty" hidden>No games match.</p></main>
+<footer>Pictures come from each game's own downloaded files on this PC. Play opens the real game through the inspector, signed in as you: it uses your real balance.</footer>
+
+<dialog id="dlg" aria-labelledby="dn">
+  <div class="dhead">
+    <div class="cover" id="dc"></div>
+    <div>
+      <h2 id="dn"></h2>
+      <p id="dp"></p><p id="dcat"></p><p id="dsz"></p><p id="dst"></p>
+      <div class="actions">
+        <button class="btn gold" id="play">Play</button>
+        <button class="btn" id="copy">Copy game id</button>
+        <button class="btn" id="dclose">Close</button>
+      </div>
+      <p class="note" id="dnote"></p>
+    </div>
+  </div>
+  <div class="dbody"><h3>What was saved</h3><div class="types" id="types"></div></div>
+</dialog>
+
+<section id="player" aria-label="Game" hidden>
+  <header><strong id="pn"></strong><button class="btn" id="pr">Reload</button><button class="btn" id="pf">Full screen</button><button class="btn" id="px">Close game</button></header>
+  <div id="frame"></div>
+</section>
+
+<script>
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const STUDIO={'2j':'2J',mancala:'Mancala',inout:'InOut',livevegas:'Live Vegas'};
+const COLOR={'2j':'var(--p2j)',mancala:'var(--pmancala)',inout:'var(--pinout)',livevegas:'var(--plivevegas)'};
+let games=[],signedIn=false,studio='all',current=null;
+
+function mb(b){if(!b)return '—';return b>=1073741824?(b/1073741824).toFixed(2)+' GB':b>=1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB'}
+// The category column repeats the studio ("2J / Slots"); drop that half.
+const catOf=g=>String(g.category).split(' / ').slice(1).join(' / ')||g.category;
+
+function cover(g){
+  const c=el('div','cover');c.style.setProperty('--c',COLOR[g.provider]);
+  // A picture shared by many games is the studio's, not this game's: a name card says more.
+  if(g.thumb&&!g.thumb_shared){
+    const i=new Image();i.loading='lazy';i.decoding='async';i.alt='';i.src='/gw-asset/'+encodeURIComponent(g.thumb);
+    i.onerror=()=>{i.remove();c.append(namecard(g))};c.append(i);
+  }else c.append(namecard(g));
+  return c;
+}
+// 2J's own art arrives scrambled (.doj), so most 2J games get a name card: the
+// whole name, sized to fit, rather than initials two games could share.
+function namecard(g){
+  const name=String(g.name),L=name.length,n=el('div','namecard '+(L<=8?'s1':L<=13?'s2':L<=20?'s3':'s4'));
+  n.style.setProperty('--w',Math.max(3,...name.split(/\s+/).map(w=>w.length)));
+  n.append(el('span','nm',name),el('small',null,STUDIO[g.provider]));return n;
+}
+
+function card(g){
+  const b=el('button','card');b.type='button';b.style.setProperty('--c',COLOR[g.provider]);
+  b.setAttribute('aria-label',g.name+', '+STUDIO[g.provider]);
+  const cv=cover(g);const bd=el('span','badge',STUDIO[g.provider]);bd.style.setProperty('--c',COLOR[g.provider]);cv.append(bd);
+  if(g.never_opened)cv.append(el('span','warn','Never opened'));
+  else if(!g.files)cv.append(el('span','warn','Not saved'));
+  const inf=el('div','info');inf.append(el('strong',null,g.name),el('span',null,catOf(g)),el('span',null,g.files?g.files+' files · '+mb(g.bytes):'No files saved'));
+  b.append(cv,inf);b.onclick=()=>details(g);return b;
+}
+
+function filtered(){
+  const q=$('q').value.trim().toLowerCase(),cat=$('cat').value,s=$('sort').value;
+  let list=games.filter(g=>(studio==='all'||g.provider===studio)&&(!cat||catOf(g)===cat)&&
+    (!q||g.name.toLowerCase().includes(q)||String(g.id).toLowerCase().includes(q)));
+  const by={name:(a,b)=>a.name.localeCompare(b.name),size:(a,b)=>b.bytes-a.bytes,files:(a,b)=>b.files-a.files,
+    provider:(a,b)=>STUDIO[a.provider].localeCompare(STUDIO[b.provider])||a.name.localeCompare(b.name)}[s];
+  return list.sort(by);
+}
+function render(){
+  const list=filtered(),grid=$('grid');grid.replaceChildren(...list.map(card));
+  $('empty').hidden=list.length>0;$('count').textContent=list.length+' of '+games.length+' games';
+  fitNames(grid);
+}
+// Shrink only the names that do not fit their card: more than three lines, or
+// taller than the card itself. Each pass measures everything once, so a render
+// costs a handful of layouts, not one per card.
+function fitNames(root){
+  const nms=[...root.querySelectorAll('.namecard .nm')];
+  nms.forEach(nm=>nm.style.fontSize='');
+  for(let pass=0;pass<8;pass++){
+    const bad=nms.filter(nm=>nm.scrollHeight>nm.clientHeight+2||nm.parentElement.scrollHeight>nm.parentElement.clientHeight+1);
+    if(!bad.length)break;
+    const sizes=bad.map(nm=>parseFloat(getComputedStyle(nm).fontSize));
+    bad.forEach((nm,i)=>nm.style.fontSize=Math.max(11,sizes[i]*.9)+'px');
+  }
+}
+let resizeTimer;addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>fitNames($('grid')),150)});
+function chips(){
+  const box=$('chips'),counts={};games.forEach(g=>counts[g.provider]=(counts[g.provider]||0)+1);
+  const mk=(k,label,n)=>{const b=el('button','chip');b.type='button';b.setAttribute('aria-pressed',String(k===studio));
+    if(k!=='all')b.style.setProperty('--c',COLOR[k]);b.append(el('i'),document.createTextNode(label),el('small',null,String(n)));
+    b.onclick=()=>{studio=k;chips();cats();render()};return b};
+  box.replaceChildren(mk('all','All',games.length),...Object.keys(STUDIO).filter(k=>counts[k]).map(k=>mk(k,STUDIO[k],counts[k])));
+}
+function cats(){
+  const sel=$('cat'),keep=sel.value,set=new Map();
+  games.filter(g=>studio==='all'||g.provider===studio).forEach(g=>set.set(catOf(g),(set.get(catOf(g))||0)+1));
+  const opts=[...set].sort((a,b)=>a[0].localeCompare(b[0],undefined,{numeric:true}));
+  sel.replaceChildren(new Option('All categories',''),...opts.map(([c,n])=>new Option(c+' ('+n+')',c)));
+  sel.value=opts.some(([c])=>c===keep)?keep:'';
+}
+
+function details(g){
+  current=g;$('dc').replaceWith(Object.assign(cover(g),{id:'dc'}));
+  $('dn').textContent=g.name;
+  $('dp').innerHTML='';$('dp').append(el('b',null,STUDIO[g.provider]),document.createTextNode(' · game id '+g.id));
+  $('dcat').textContent=catOf(g);
+  $('dsz').innerHTML='';$('dsz').append(el('b',null,g.files?g.files+' files':'No files'),document.createTextNode(g.files?' saved · '+mb(g.bytes):' saved yet'));
+  $('dst').textContent=g.failed?g.failed+' file'+(g.failed>1?'s':'')+' the server refused':'';
+  const note=$('dnote');note.className='note';
+  if(g.never_opened){note.textContent='Its server sent an error page instead of the game, so only that page was saved.';note.classList.add('bad')}
+  else if(!signedIn){note.textContent='Play needs the inspector signed in: start serve.py with --remember.';note.classList.add('bad')}
+  else note.textContent='Play opens the real game signed in as you. Bets use your real balance.';
+  $('play').disabled=!signedIn;
+  const t=$('types');t.replaceChildren();
+  const parts=String(g.types||'').split(' ').filter(Boolean).map(s=>{const [k,v]=s.split(':');return [k,+v]});
+  const max=Math.max(1,...parts.map(p=>p[1]));
+  if(!parts.length)t.append(el('p','note','Nothing saved for this game yet.'));
+  parts.forEach(([k,v])=>{const r=el('div','trow');const bar=el('div','bar');const i=el('i');i.style.width=(v/max*100)+'%';bar.append(i);
+    r.append(el('span',null,'.'+k),bar,el('em',null,String(v)));t.append(r)});
+  $('dlg').showModal();fitNames($('dc'));
+}
+$('dclose').onclick=()=>$('dlg').close();
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(String(current.id));$('copy').textContent='Copied'}catch{$('copy').textContent='Copy failed'}
+  setTimeout(()=>$('copy').textContent='Copy game id',1400)};
+
+// The inspector's own launch link, same origin, so the launch address and the
+// account's token never reach this page: the frame is redirected straight to the game.
+const openUrl=g=>'/open/'+g.provider+'?'+new URLSearchParams({id:g.id});
+function play(g){
+  $('dlg').close();$('pn').textContent=g.name+' — '+STUDIO[g.provider];
+  const f=document.createElement('iframe');f.src=openUrl(g);f.allow='autoplay; fullscreen';f.title=g.name;
+  $('frame').replaceChildren(f);$('player').hidden=false;document.body.style.overflow='hidden';
+}
+function closePlayer(){$('frame').replaceChildren();$('player').hidden=true;document.body.style.overflow=''}
+$('play').onclick=()=>current&&play(current);
+$('px').onclick=closePlayer;
+$('pr').onclick=()=>current&&play(current);
+$('pf').onclick=()=>$('frame').requestFullscreen?.();
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('player').hidden&&!document.fullscreenElement)closePlayer()});
+
+async function main(){
+  const [data,session]=await Promise.all([
+    fetch('/golden-war/data.json').then(r=>r.json()),
+    fetch('/api/session').then(r=>r.json()).catch(()=>({signed_in:false}))]);
+  games=data.games;signedIn=!!session.signed_in;
+  const T=data.totals;
+  $('stats').replaceChildren(...[[T.games,'games'],[T.downloaded,'downloaded'],[T.files.toLocaleString(),'files'],[mb(T.bytes),'saved here']]
+    .map(([v,l])=>{const s=el('div','stat');s.append(el('b',null,String(v)),el('span',null,l));return s}));
+  const ss=$('session');ss.textContent=signedIn?'Signed in · Play ready':'Not signed in · Play off';ss.className=signedIn?'on':'off';
+  chips();cats();render();
+}
+$('q').oninput=render;$('cat').onchange=render;$('sort').onchange=render;
+main().catch(e=>{$('grid').replaceChildren(el('p','empty','Could not load the catalogue: '+e.message+'. Run tools/build_golden_war.py, then open this page from serve.py.'))});
+</script>
+</body></html>
